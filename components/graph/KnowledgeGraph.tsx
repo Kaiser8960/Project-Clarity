@@ -16,14 +16,14 @@ interface KnowledgeGraphProps {
 }
 
 const NODE_COLORS = {
-  contract: { border: '#F59E0B', fill: '#1C1610', text: '#F59E0B' },
-  document: { border: '#7C3AED', fill: '#160D2A', text: '#A78BFA' },
-  clause:   { border: '#3B6D11', fill: '#0D1A08', text: '#86EFAC' },
+  contract: { border: '#F59E0B', fill: 'rgba(245, 158, 11, 0.12)', text: '#B45309' },
+  document: { border: '#7C3AED', fill: 'rgba(124, 58, 237, 0.10)', text: '#5B21B6' },
+  clause:   { border: '#15803D', fill: 'rgba(21, 128, 61, 0.10)',  text: '#15803D' },
 };
 
 const EDGE_COLORS = {
   linked: '#059669',
-  conflict: '#A32D2D',
+  conflict: '#DC2626',
 };
 
 export default function KnowledgeGraph({
@@ -138,7 +138,7 @@ export default function KnowledgeGraph({
         width: '100%',
         height: '100%',
         position: 'relative',
-        background: '#0F1117',
+        background: 'var(--bg-primary)',
         borderRadius: 'var(--radius)',
         overflow: 'hidden',
         cursor,
@@ -216,40 +216,40 @@ export default function KnowledgeGraph({
           position: 'absolute',
           bottom: '16px',
           left: '16px',
-          background: 'rgba(10,10,10,0.88)',
-          border: '0.5px solid rgba(255,255,255,0.08)',
+          background: 'rgba(255, 255, 255, 0.95)',
+          border: '0.5px solid var(--border)',
           borderRadius: '8px',
           padding: '10px 14px',
           backdropFilter: 'blur(8px)',
           fontSize: '11px',
           fontFamily: 'var(--font-mono)',
-          color: '#A3A3A3',
+          color: 'var(--text-secondary)',
           display: 'flex',
           flexDirection: 'column',
           gap: '6px',
           pointerEvents: 'none',
         }}
       >
-        <span style={{ color: '#525252', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
+        <span style={{ color: 'var(--text-muted)', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
           Legend
         </span>
         {[
           { color: '#F59E0B', label: 'Contract' },
-          { color: '#A78BFA', label: 'Linked Document' },
-          { color: '#86EFAC', label: 'Risk Clause' },
+          { color: '#7C3AED', label: 'Linked Document' },
+          { color: '#15803D', label: 'Risk Clause' },
         ].map(({ color, label }) => (
           <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: color, flexShrink: 0, display: 'inline-block', border: `1.5px solid ${color}` }} />
             {label}
           </div>
         ))}
-        <div style={{ borderTop: '0.5px solid rgba(255,255,255,0.08)', marginTop: '2px', paddingTop: '6px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+        <div style={{ borderTop: '0.5px solid var(--border)', marginTop: '2px', paddingTop: '6px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ width: '18px', height: '1.5px', background: '#059669', display: 'inline-block', flexShrink: 0 }} />
             Linked
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '18px', height: '1.5px', background: '#A32D2D', display: 'inline-block', flexShrink: 0, borderTop: '2px dashed #A32D2D', boxSizing: 'border-box' }} />
+            <span style={{ width: '18px', height: '0px', display: 'inline-block', flexShrink: 0, borderTop: '2px dashed #DC2626', boxSizing: 'border-box' }} />
             Conflict
           </div>
         </div>
