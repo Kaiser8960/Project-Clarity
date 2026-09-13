@@ -258,13 +258,13 @@ export default function ContractsPage() {
                     width: '40px',
                     height: '40px',
                     borderRadius: '8px',
-                    background: 'var(--node-contract-fill)',
-                    border: '0.5px solid var(--node-contract-border)',
+                    background: 'var(--bg-elevated)',
+                    border: '0.5px solid var(--border)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
-                    color: 'var(--accent)',
+                    color: 'var(--text-secondary)',
                   }}
                 >
                   <FileText size={18} />

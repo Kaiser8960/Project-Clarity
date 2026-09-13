@@ -6,7 +6,7 @@ import RiskPanel from './RiskPanel';
 import PipelineBar from './PipelineBar';
 import LinkedDocsSidebar from './LinkedDocsSidebar';
 import { useState } from 'react';
-import { RefreshCw, Zap, CalendarDays } from 'lucide-react';
+import { RefreshCw, Search, CalendarDays } from 'lucide-react';
 
 interface ContractViewerProps {
   contractName: string;
@@ -106,8 +106,8 @@ export default function ContractViewer({
             </>
           ) : (
             <>
-              <Zap size={14} />
-              Analyze with AI
+              <Search size={14} />
+              Clarify
             </>
           )}
         </button>

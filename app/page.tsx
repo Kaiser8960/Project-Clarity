@@ -11,28 +11,28 @@ const features = [
     title: 'AI Risk Analysis',
     description:
       'Upload any PDF contract and Clarity instantly identifies risky clauses — auto-renewals, liability caps, IP ownership traps — with plain-language explanations ranked by severity.',
-    color: '#7DDECB',
+    color: '#404040',
   },
   {
     icon: GitBranch,
     title: 'Knowledge Graph',
     description:
       'Visualize the relationships between all your contracts, supporting documents, and extracted clauses in an interactive force-directed graph. Conflicts surface as visual edges.',
-    color: '#AFA9EC',
+    color: '#404040',
   },
   {
     icon: ScanText,
     title: 'OCR Processing',
     description:
       'Scanned documents and image-based PDFs are no barrier. Clarity uses Tesseract.js to extract text via OCR so even physical documents can be analyzed and cross-referenced.',
-    color: '#7CC93E',
+    color: '#404040',
   },
   {
     icon: Clock,
     title: 'Data Retention',
     description:
       'Set expiry dates on contracts and documents. A nightly automated job deletes records past their retention window — keeping your workspace compliant and clutter-free.',
-    color: '#E8A838',
+    color: '#404040',
   },
 ];
 
@@ -42,9 +42,9 @@ export default function Home() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    // Mobile users skip the landing page entirely
+    // Mobile users go directly to signup
     if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-      router.replace('/login');
+      router.replace('/signup');
       return;
     }
 
@@ -84,8 +84,8 @@ export default function Home() {
           justifyContent: 'space-between',
           padding: '0 48px',
           height: '60px',
-          borderBottom: '0.5px solid var(--border)',
-          background: 'rgba(10, 12, 18, 0.85)',
+          borderBottom: '0.5px solid rgba(255,255,255,0.06)',
+          background: 'rgba(20, 20, 20, 0.92)',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
         }}
@@ -95,7 +95,7 @@ export default function Home() {
             fontFamily: 'var(--font-serif)',
             fontSize: '20px',
             fontWeight: 700,
-            color: 'var(--accent)',
+            color: '#FFFFFF',
             letterSpacing: '-0.3px',
           }}
         >
@@ -105,15 +105,27 @@ export default function Home() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <button
             onClick={() => router.push('/login')}
-            className="btn-ghost"
+            className="btn-sidebar-ghost"
             style={{ fontSize: '13px', padding: '6px 16px' }}
           >
             Sign In
           </button>
           <button
             onClick={() => router.push('/signup')}
-            className="btn-primary"
-            style={{ fontSize: '13px', padding: '6px 18px', display: 'flex', alignItems: 'center', gap: '6px' }}
+            style={{
+              fontSize: '13px',
+              padding: '6px 18px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: '#FFFFFF',
+              color: '#0A0A0A',
+              border: 'none',
+              borderRadius: 'var(--radius)',
+              fontFamily: 'var(--font-sans)',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
           >
             Get Started <ArrowRight size={13} />
           </button>
@@ -133,36 +145,6 @@ export default function Home() {
           position: 'relative',
         }}
       >
-        {/* Background glow blobs */}
-        <div
-          aria-hidden
-          style={{
-            position: 'absolute',
-            top: '20%',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '600px',
-            height: '600px',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(125,222,203,0.08) 0%, transparent 70%)',
-            pointerEvents: 'none',
-            filter: 'blur(40px)',
-          }}
-        />
-        <div
-          aria-hidden
-          style={{
-            position: 'absolute',
-            top: '35%',
-            left: '30%',
-            width: '300px',
-            height: '300px',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(175,169,236,0.06) 0%, transparent 70%)',
-            pointerEvents: 'none',
-            filter: 'blur(60px)',
-          }}
-        />
 
         {/* Hero content starts directly with headline */}
 
@@ -180,16 +162,9 @@ export default function Home() {
           }}
         >
           Read the fine print.{' '}
-          <span
-            style={{
-              background: 'linear-gradient(135deg, var(--accent) 0%, #AFA9EC 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
+          <em style={{ fontStyle: 'italic' }}>
             Automatically.
-          </span>
+          </em>
         </h1>
 
         {/* Subheadline */}
@@ -395,23 +370,13 @@ export default function Home() {
         style={{
           margin: '0 48px 100px',
           borderRadius: '16px',
-          background: 'linear-gradient(135deg, rgba(125,222,203,0.08) 0%, rgba(175,169,236,0.08) 100%)',
-          border: '0.5px solid rgba(125,222,203,0.2)',
+          background: '#141414',
           padding: '64px 48px',
           textAlign: 'center',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
-        <div
-          aria-hidden
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'radial-gradient(ellipse at 50% 0%, rgba(125,222,203,0.06) 0%, transparent 60%)',
-            pointerEvents: 'none',
-          }}
-        />
         <h2
           style={{
             fontFamily: 'var(--font-serif)',
@@ -419,6 +384,7 @@ export default function Home() {
             fontWeight: 700,
             letterSpacing: '-0.5px',
             marginBottom: '12px',
+            color: '#FFFFFF',
           }}
         >
           Start analyzing your contracts today
@@ -426,7 +392,7 @@ export default function Home() {
         <p
           style={{
             fontSize: '15px',
-            color: 'var(--text-secondary)',
+            color: 'rgba(255,255,255,0.55)',
             marginBottom: '32px',
             maxWidth: '440px',
             margin: '0 auto 32px',
@@ -438,7 +404,6 @@ export default function Home() {
         <button
           id="cta-get-started"
           onClick={() => router.push('/signup')}
-          className="btn-primary"
           style={{
             fontSize: '15px',
             padding: '12px 32px',
@@ -446,6 +411,12 @@ export default function Home() {
             alignItems: 'center',
             gap: '8px',
             borderRadius: '8px',
+            background: '#FFFFFF',
+            color: '#0A0A0A',
+            border: 'none',
+            fontFamily: 'var(--font-sans)',
+            fontWeight: 600,
+            cursor: 'pointer',
           }}
         >
           Get Started Free <ArrowRight size={15} />

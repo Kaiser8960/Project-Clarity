@@ -126,10 +126,10 @@ export default function GraphPage() {
         {/* Mobile stat chips — hidden on desktop via CSS */}
         <div className="graph-stat-chips" style={{ display: 'none' }}>
           {[
-            { label: 'Contracts', value: contractCount, color: '#7DDECB' },
-            { label: 'Documents', value: documentCount, color: '#AFA9EC' },
-            { label: 'Clauses', value: clauseCount, color: '#7CC93E' },
-            { label: 'Conflicts', value: conflictCount, color: '#A32D2D' },
+            { label: 'Contracts', value: contractCount, color: '#F59E0B' },
+            { label: 'Documents', value: documentCount, color: '#7C3AED' },
+            { label: 'Clauses', value: clauseCount, color: '#15803D' },
+            { label: 'Conflicts', value: conflictCount, color: '#DC2626' },
           ].map((s) => (
             <div key={s.label} className="graph-stat-chip">
               <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: s.color, display: 'inline-block' }} />
@@ -173,9 +173,9 @@ export default function GraphPage() {
           {/* Filter pills */}
           <div style={{ display: 'flex', gap: '8px' }}>
             {[
-              { type: 'contract', label: 'Contracts', color: '#7DDECB' },
-              { type: 'document', label: 'Documents', color: '#AFA9EC' },
-              { type: 'clause', label: 'Clauses', color: '#7CC93E' },
+              { type: 'contract', label: 'Contracts', color: '#F59E0B' },
+              { type: 'document', label: 'Documents', color: '#7C3AED' },
+              { type: 'clause', label: 'Clauses', color: '#15803D' },
             ].map((f) => (
               <button
                 key={f.type}
@@ -260,10 +260,10 @@ export default function GraphPage() {
           </h3>
           <div style={{ display: 'grid', gap: '12px' }}>
             {[
-              { label: 'Contracts', value: contractCount, color: '#7DDECB' },
-              { label: 'Documents', value: documentCount, color: '#AFA9EC' },
-              { label: 'Clauses Indexed', value: clauseCount, color: '#7CC93E' },
-              { label: 'Conflicts', value: conflictCount, color: '#A32D2D' },
+              { label: 'Contracts', value: contractCount, color: '#F59E0B' },
+              { label: 'Documents', value: documentCount, color: '#7C3AED' },
+              { label: 'Clauses Indexed', value: clauseCount, color: '#15803D' },
+              { label: 'Conflicts', value: conflictCount, color: '#DC2626' },
             ].map((stat) => (
               <div
                 key={stat.label}
