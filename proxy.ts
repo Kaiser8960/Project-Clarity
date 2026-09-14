@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 const protectedRoutes = ['/contracts', '/documents', '/graph', '/reports', '/admin'];
 const authRoutes = ['/login', '/signup', '/forgot-password', '/register', '/join'];
 
-export async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
