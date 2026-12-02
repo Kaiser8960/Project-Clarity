@@ -1,6 +1,8 @@
 'use client';
 
 import { RiskResult } from '@/types';
+import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 
 interface RiskPanelProps {
   risks: RiskResult[];
@@ -13,6 +15,17 @@ export default function RiskPanel({
   selectedRiskIndex,
   onRiskClick,
 }: RiskPanelProps) {
+  const itemRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    if (selectedRiskIndex !== null && itemRefs.current[selectedRiskIndex]) {
+      itemRefs.current[selectedRiskIndex]!.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }
+  }, [selectedRiskIndex]);
+
   const contractRisks = risks.filter(
     (r) => r.risk_type !== 'cross-document-conflict'
   );
@@ -35,15 +48,20 @@ export default function RiskPanel({
     const isActive = selectedRiskIndex === globalIndex;
 
     return (
-      <div
-        key={index}
+      <motion.div
+        key={`${globalIndex}-${risk.clause_reference || index}`}
+        ref={(el) => { itemRefs.current[globalIndex] = el; }}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, delay: Math.min(index * 0.035, 0.25), ease: [0.16, 1, 0.3, 1] }}
         onClick={() => onRiskClick(globalIndex)}
         style={{
           padding: '12px 16px',
           borderBottom: '0.5px solid var(--border)',
+          borderLeft: isActive ? '2.5px solid var(--accent)' : '2.5px solid transparent',
           cursor: 'pointer',
-          background: isActive ? 'var(--accent-glow)' : 'transparent',
-          transition: 'background 0.15s ease',
+          background: isActive ? 'var(--bg-card)' : 'transparent',
+          transition: 'background 0.18s ease, border-color 0.18s ease',
         }}
         onMouseEnter={(e) => {
           if (!isActive)
@@ -99,7 +117,7 @@ export default function RiskPanel({
             ↔ Conflicts with: {risk.conflicting_document}
           </p>
         )}
-      </div>
+      </motion.div>
     );
   };
 

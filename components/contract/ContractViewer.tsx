@@ -7,6 +7,7 @@ import PipelineBar from './PipelineBar';
 import LinkedDocsSidebar from './LinkedDocsSidebar';
 import { useState } from 'react';
 import { RefreshCw, Search, CalendarDays, Lock } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface ContractViewerProps {
   contractName: string;
@@ -265,63 +266,91 @@ export default function ContractViewer({
 
         {/* Tab bar */}
         <div className="mobile-tab-bar">
-          {(['text', 'risks', 'docs'] as const).map((tab) => (
-            <button
-              key={tab}
-              className={`mobile-tab-btn ${mobileTab === tab ? 'active' : ''}`}
-              onClick={() => setMobileTab(tab)}
-            >
-              {tab === 'text' ? 'Contract' : tab === 'risks' ? `Risks (${risks.length})` : 'Docs'}
-            </button>
-          ))}
+          {(['text', 'risks', 'docs'] as const).map((tab) => {
+            const isActive = mobileTab === tab;
+            return (
+              <button
+                key={tab}
+                className={`mobile-tab-btn ${isActive ? 'active' : ''}`}
+                onClick={() => setMobileTab(tab)}
+                style={{ position: 'relative', borderBottomColor: 'transparent' }}
+              >
+                {tab === 'text' ? 'Contract' : tab === 'risks' ? `Risks (${risks.length})` : 'Docs'}
+                {isActive && (
+                  <motion.span
+                    layoutId="contract-mobile-tab-underline"
+                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                    style={{
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: '2px',
+                      background: 'var(--accent)',
+                    }}
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Panel content */}
         <div className="mobile-panel">
-          {mobileTab === 'text' && (
-            <div style={{ padding: '20px 16px' }}>
-              <RiskHighlight
-                text={contractText}
-                risks={risks}
-                selectedRiskIndex={selectedRiskIndex}
-                onRiskClick={handleRiskClick}
-              />
-            </div>
-          )}
-
-          {mobileTab === 'risks' && (
-            <RiskPanel
-              risks={risks}
-              selectedRiskIndex={selectedRiskIndex}
-              onRiskClick={setSelectedRiskIndex}
-            />
-          )}
-
-          {mobileTab === 'docs' && (
-            <div>
-              {/* Analysis status */}
-              <div style={{ padding: '16px', borderBottom: '0.5px solid var(--border)' }}>
-                <div
-                  style={{
-                    fontSize: '11px',
-                    fontFamily: 'var(--font-mono)',
-                    color: 'var(--text-muted)',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px',
-                    marginBottom: '12px',
-                  }}
-                >
-                  Analysis Status
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={mobileTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {mobileTab === 'text' && (
+                <div style={{ padding: '20px 16px' }}>
+                  <RiskHighlight
+                    text={contractText}
+                    risks={risks}
+                    selectedRiskIndex={selectedRiskIndex}
+                    onRiskClick={handleRiskClick}
+                  />
                 </div>
-                <PipelineBar pipeline={pipeline} />
-              </div>
-              <LinkedDocsSidebar
-                documents={linkedDocuments}
-                availableDocuments={availableDocuments}
-                onLinkDocument={onLinkDocument}
-              />
-            </div>
-          )}
+              )}
+
+              {mobileTab === 'risks' && (
+                <RiskPanel
+                  risks={risks}
+                  selectedRiskIndex={selectedRiskIndex}
+                  onRiskClick={setSelectedRiskIndex}
+                />
+              )}
+
+              {mobileTab === 'docs' && (
+                <div>
+                  {/* Analysis status */}
+                  <div style={{ padding: '16px', borderBottom: '0.5px solid var(--border)' }}>
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        fontFamily: 'var(--font-mono)',
+                        color: 'var(--text-muted)',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.5px',
+                        marginBottom: '12px',
+                      }}
+                    >
+                      Analysis Status
+                    </div>
+                    <PipelineBar pipeline={pipeline} />
+                  </div>
+                  <LinkedDocsSidebar
+                    documents={linkedDocuments}
+                    availableDocuments={availableDocuments}
+                    onLinkDocument={onLinkDocument}
+                  />
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {retentionBanner}

@@ -6,6 +6,7 @@ import { ArrowLeft, Save, Shield } from 'lucide-react';
 import Toast, { ToastMessage } from '@/components/ui/Toast';
 import { type Permission, DEFAULT_STAFF_PERMISSIONS } from '@/lib/permissions-shared';
 import { SkeletonStaffPermissions } from '@/components/ui/Skeleton';
+import { motion } from 'framer-motion';
 
 let toastCounter = 0;
 
@@ -172,24 +173,26 @@ export default function StaffPermissionsPage() {
                   background: enabled ? 'var(--accent)' : 'var(--border)',
                   border: 'none',
                   cursor: 'pointer',
-                  position: 'relative',
+                  padding: '3px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: enabled ? 'flex-end' : 'flex-start',
                   flexShrink: 0,
-                  transition: 'background 0.2s',
+                  transition: 'background 0.2s ease',
                 }}
                 role="switch"
                 aria-checked={enabled}
                 aria-label={label}
               >
-                <span
+                <motion.span
+                  layout
+                  transition={{ type: 'spring', stiffness: 520, damping: 32 }}
                   style={{
-                    position: 'absolute',
-                    top: '3px',
-                    left: enabled ? '23px' : '3px',
                     width: '18px',
                     height: '18px',
                     borderRadius: '50%',
                     background: 'white',
-                    transition: 'left 0.2s',
+                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)',
                   }}
                 />
               </button>

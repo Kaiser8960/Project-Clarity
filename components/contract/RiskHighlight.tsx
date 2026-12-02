@@ -142,7 +142,10 @@ export default function RiskHighlight({
               title={risk.explanation}
               style={{
                 cursor: 'pointer',
-                transition: 'background-color 0.2s ease',
+                padding: isActive ? '1px 3px' : undefined,
+                borderRadius: '3px',
+                boxShadow: isActive ? '0 0 0 1px rgba(26, 26, 26, 0.14)' : 'none',
+                transition: 'background-color 0.2s ease, box-shadow 0.2s ease',
               }}
             >
               {part.text}

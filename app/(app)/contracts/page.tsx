@@ -10,6 +10,7 @@ import { FileText, Trash2, Lock, Eye } from 'lucide-react';
 import Toast, { ToastMessage } from '@/components/ui/Toast';
 import { useMembership } from '@/components/providers/MembershipProvider';
 import { SkeletonStatCards, SkeletonContractList } from '@/components/ui/Skeleton';
+import { motion, AnimatePresence } from 'framer-motion';
 
 let toastCounter = 0;
 
@@ -307,12 +308,17 @@ export default function ContractsPage() {
         </div>
       ) : (
         <div style={{ display: 'grid', gap: '12px' }}>
+          <AnimatePresence initial={false}>
           {contracts.map((contract, i) => (
-            <div
+            <motion.div
               key={contract.id}
-              className="card animate-fade-in"
+              layout
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.98, y: -4 }}
+              transition={{ duration: 0.22, delay: Math.min(i * 0.03, 0.2), ease: [0.16, 1, 0.3, 1] }}
+              className="card"
               style={{
-                animationDelay: `${Math.min(i * 45, 360)}ms`,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -404,8 +410,9 @@ export default function ContractsPage() {
                   )
                 )}
               </div>
-            </div>
+            </motion.div>
           ))}
+          </AnimatePresence>
         </div>
       )}
 
