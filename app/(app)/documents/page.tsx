@@ -10,6 +10,7 @@ import Toast, { ToastMessage } from '@/components/ui/Toast';
 import { useMembership } from '@/components/providers/MembershipProvider';
 import { RestrictedNoticeCard } from '@/components/ui/PermissionGuard';
 import { SkeletonStatCards, SkeletonDocumentTable } from '@/components/ui/Skeleton';
+import { motion, AnimatePresence } from 'framer-motion';
 
 let toastCounter = 0;
 
@@ -199,15 +200,33 @@ export default function DocumentsPage() {
 
       {/* Tab filters */}
       <div className="filter-pill-row" style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            className={`filter-pill ${activeTab === tab.id ? 'active' : ''}`}
-            onClick={() => setActiveTab(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              className={`filter-pill ${isActive ? 'active' : ''}`}
+              onClick={() => setActiveTab(tab.id)}
+              style={{ position: 'relative', background: isActive ? 'transparent' : undefined }}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="documents-active-tab"
+                  transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: '99px',
+                    background: 'var(--accent-glow)',
+                    border: '0.5px solid rgba(26, 26, 26, 0.16)',
+                    zIndex: 0,
+                  }}
+                />
+              )}
+              <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Table */}
@@ -215,11 +234,21 @@ export default function DocumentsPage() {
         {isLoading ? (
           <SkeletonDocumentTable rows={5} />
         ) : (
-          <DocumentTable
-            documents={filteredDocs}
-            onDelete={canDelete ? handleDelete : undefined}
-            onProcess={handleProcessOcr}
-          />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <DocumentTable
+                documents={filteredDocs}
+                onDelete={canDelete ? handleDelete : undefined}
+                onProcess={handleProcessOcr}
+              />
+            </motion.div>
+          </AnimatePresence>
         )}
       </div>
 

@@ -8,6 +8,7 @@ import NodeDetailPanel from '@/components/graph/NodeDetailPanel';
 import { useMembership } from '@/components/providers/MembershipProvider';
 import { SkeletonGraphCanvas } from '@/components/ui/Skeleton';
 import { Eye } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function GraphPage() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
@@ -347,23 +348,38 @@ export default function GraphPage() {
 
         {/* Node detail */}
         <div style={{ flex: 1 }}>
-          {selectedNode ? (
-            <NodeDetailPanel
-              node={selectedNode}
-              onClose={() => setSelectedNode(null)}
-            />
-          ) : (
-            <div
-              style={{
-                padding: '32px 20px',
-                textAlign: 'center',
-                color: 'var(--text-muted)',
-                fontSize: '13px',
-              }}
-            >
-              Click a node to view details
-            </div>
-          )}
+          <AnimatePresence mode="wait">
+            {selectedNode ? (
+              <motion.div
+                key={selectedNode.id}
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -6 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <NodeDetailPanel
+                  node={selectedNode}
+                  onClose={() => setSelectedNode(null)}
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="empty-node"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                style={{
+                  padding: '32px 20px',
+                  textAlign: 'center',
+                  color: 'var(--text-muted)',
+                  fontSize: '13px',
+                }}
+              >
+                Click a node to view details
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

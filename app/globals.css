@@ -510,6 +510,30 @@ body {
   animation: pageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Landing layout responsive helpers */
+.landing-hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.landing-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .landing-hero-split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .landing-features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .animate-scale-in {
   animation: scaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

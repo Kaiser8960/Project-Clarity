@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { FileText, FolderOpen, Network, LogOut, ShieldCheck } from 'lucide-react';
+import { motion, MotionConfig } from 'framer-motion';
 import { MembershipProvider, useMembership } from '@/components/providers/MembershipProvider';
 
 const mainNavItems = [
@@ -61,6 +62,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={`nav-item ${isActive ? 'active' : ''}`}
                 style={{
+                  position: 'relative',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px',
@@ -69,15 +71,35 @@ function AppShell({ children }: { children: React.ReactNode }) {
                   fontSize: '14px',
                   fontWeight: isActive ? 500 : 400,
                   color: isActive ? 'var(--sidebar-active-text)' : 'var(--sidebar-text)',
-                  background: isActive ? 'var(--sidebar-active-bg)' : undefined,
                   textDecoration: 'none',
                   marginBottom: '2px',
                 }}
               >
-                <span style={{ display: 'flex', alignItems: 'center', color: isActive ? 'var(--sidebar-active-text)' : 'var(--sidebar-text-muted)' }}>
+                {isActive && (
+                  <motion.span
+                    layoutId="sidebar-active-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: 'var(--radius)',
+                      background: 'var(--sidebar-active-bg)',
+                      zIndex: 0,
+                    }}
+                  />
+                )}
+                <span
+                  style={{
+                    position: 'relative',
+                    zIndex: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    color: isActive ? 'var(--sidebar-active-text)' : 'var(--sidebar-text-muted)',
+                  }}
+                >
                   {item.icon}
                 </span>
-                {item.label}
+                <span style={{ position: 'relative', zIndex: 1 }}>{item.label}</span>
               </Link>
             );
           })}
@@ -160,8 +182,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <MembershipProvider>
-      <AppShell>{children}</AppShell>
-    </MembershipProvider>
+    <MotionConfig reducedMotion="user">
+      <MembershipProvider>
+        <AppShell>{children}</AppShell>
+      </MembershipProvider>
+    </MotionConfig>
   );
 }
