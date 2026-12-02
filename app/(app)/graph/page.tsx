@@ -7,6 +7,7 @@ import KnowledgeGraph from '@/components/graph/KnowledgeGraph';
 import NodeDetailPanel from '@/components/graph/NodeDetailPanel';
 import { useMembership } from '@/components/providers/MembershipProvider';
 import { SkeletonGraphCanvas } from '@/components/ui/Skeleton';
+import { Eye } from 'lucide-react';
 
 export default function GraphPage() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
@@ -19,6 +20,7 @@ export default function GraphPage() {
   const supabase = createClient();
   const { membership, loading: membershipLoading, can, isAdmin } = useMembership();
   const canViewAll = can('view_all_contracts');
+  const isScopedToOwn = !membershipLoading && Boolean(membership) && !isAdmin && !canViewAll;
 
   const fetchGraphData = useCallback(async () => {
     // Get contracts (scoped to own uploads when view_all_contracts is false)
@@ -167,16 +169,38 @@ export default function GraphPage() {
           }}
         >
           <div>
-            <h1
-              style={{
-                fontSize: '24px',
-                fontWeight: 700,
-                margin: '0 0 4px 0',
-                fontFamily: 'var(--font-serif)',
-              }}
-            >
-              Knowledge Graph
-            </h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <h1
+                style={{
+                  fontSize: '24px',
+                  fontWeight: 700,
+                  margin: '0 0 4px 0',
+                  fontFamily: 'var(--font-serif)',
+                }}
+              >
+                Knowledge Graph
+              </h1>
+              {isScopedToOwn && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    fontSize: '11px',
+                    fontFamily: 'var(--font-mono)',
+                    color: 'var(--text-secondary)',
+                    background: 'var(--bg-surface)',
+                    border: '0.5px solid var(--border-strong)',
+                    padding: '3px 9px',
+                    borderRadius: '99px',
+                  }}
+                  title="Your admin has restricted your view to contracts you uploaded"
+                >
+                  <Eye size={11} />
+                  Your uploads only
+                </span>
+              )}
+            </div>
             <p
               style={{
                 color: 'var(--text-secondary)',
@@ -231,6 +255,11 @@ export default function GraphPage() {
               edges={filteredEdges}
               onNodeClick={setSelectedNode}
               selectedNodeId={selectedNode?.id}
+              emptyMessage={
+                isScopedToOwn
+                  ? 'No contracts uploaded by you yet. Ask your admin for "View All Contracts" permission to see organization-wide graph nodes.'
+                  : undefined
+              }
             />
           )}
         </div>

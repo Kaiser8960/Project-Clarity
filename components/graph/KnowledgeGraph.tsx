@@ -3,16 +3,21 @@
 import { GraphNode, GraphEdgeUI } from '@/types';
 import dynamic from 'next/dynamic';
 import { useCallback, useRef, useEffect, useState, useMemo } from 'react';
+import { SkeletonGraphCanvas } from '@/components/ui/Skeleton';
 
 // react-force-graph-2d requires exactly this dynamic import pattern for Next.js app router 
 // to prevent window is not defined errors during SSR
-const ForceGraph2D = dynamic(() => import('react-force-graph-2d'), { ssr: false });
+const ForceGraph2D = dynamic(() => import('react-force-graph-2d'), {
+  ssr: false,
+  loading: () => <SkeletonGraphCanvas />,
+});
 
 interface KnowledgeGraphProps {
   nodes: GraphNode[];
   edges: GraphEdgeUI[];
   onNodeClick?: (node: GraphNode) => void;
   selectedNodeId?: string | null;
+  emptyMessage?: string;
 }
 
 const NODE_COLORS = {
@@ -31,6 +36,7 @@ export default function KnowledgeGraph({
   edges,
   onNodeClick,
   selectedNodeId,
+  emptyMessage,
 }: KnowledgeGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
@@ -205,8 +211,14 @@ export default function KnowledgeGraph({
             textAlign: 'center',
           }}
         >
-          No graph data yet.<br />
-          Upload contracts and run analysis to build the graph.
+          {emptyMessage ? (
+            emptyMessage
+          ) : (
+            <>
+              No graph data yet.<br />
+              Upload contracts and run analysis to build the graph.
+            </>
+          )}
         </div>
       )}
 

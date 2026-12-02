@@ -224,7 +224,7 @@ export function SkeletonGraphCanvas() {
       style={{
         height: '100%',
         width: '100%',
-        background: '#0D1117',
+        background: 'var(--bg-primary)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -234,15 +234,15 @@ export function SkeletonGraphCanvas() {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
-        <Skeleton dark width={54} height={54} radius="50%" />
-        <Skeleton dark width={74} height={74} radius="50%" />
-        <Skeleton dark width={46} height={46} radius="50%" />
+        <Skeleton width={46} height={46} radius="50%" />
+        <Skeleton width={64} height={64} radius="50%" />
+        <Skeleton width={42} height={42} radius="50%" />
       </div>
       <div style={{ display: 'flex', gap: '20px' }}>
-        <Skeleton dark width={42} height={42} radius="50%" />
-        <Skeleton dark width={52} height={52} radius="50%" />
+        <Skeleton width={38} height={38} radius="50%" />
+        <Skeleton width={48} height={48} radius="50%" />
       </div>
-      <Skeleton dark width={160} height={12} radius={99} />
+      <Skeleton width={160} height={12} radius={99} />
     </div>
   );
 }
