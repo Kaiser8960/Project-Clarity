@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { FileText, FolderOpen, Network, LogOut, ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { MembershipProvider, useMembership } from '@/components/providers/MembershipProvider';
 
 const mainNavItems = [
   { href: '/contracts', label: 'Contracts', icon: <FileText size={16} /> },
@@ -12,19 +12,11 @@ const mainNavItems = [
   { href: '/graph', label: 'Knowledge Graph', icon: <Network size={16} /> },
 ];
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  // Check role once on mount to conditionally show Admin link
-  useEffect(() => {
-    fetch('/api/admin/me')
-      .then((r) => r.json())
-      .then((data) => { if (data?.role === 'admin') setIsAdmin(true); })
-      .catch(() => {});
-  }, []);
+  const { isAdmin, membership } = useMembership();
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -91,8 +83,47 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        {/* Sign out */}
+        {/* Role & Sign out */}
         <div style={{ padding: '12px 8px', borderTop: '0.5px solid var(--sidebar-border)' }}>
+          {membership && (
+            <div
+              style={{
+                padding: '6px 12px 10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '6px',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '11px',
+                  color: 'var(--sidebar-text-muted)',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+                title={membership.orgName}
+              >
+                {membership.orgName}
+              </span>
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontFamily: 'var(--font-mono)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.4px',
+                  padding: '2px 6px',
+                  borderRadius: '4px',
+                  background: 'rgba(255,255,255,0.07)',
+                  color: isAdmin ? '#FFFFFF' : 'var(--sidebar-text)',
+                  flexShrink: 0,
+                }}
+              >
+                {membership.role}
+              </span>
+            </div>
+          )}
           <button
             onClick={handleSignOut}
             className="btn-sidebar-ghost"
@@ -109,7 +140,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* Bottom navigation — mobile only */}
       <nav className="bottom-nav">
-        {mainNavItems.map((item) => {
+        {navItems.map((item) => {
           const isActive = pathname.startsWith(item.href);
           return (
             <Link
@@ -124,5 +155,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         })}
       </nav>
     </div>
+  );
+}
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <MembershipProvider>
+      <AppShell>{children}</AppShell>
+    </MembershipProvider>
   );
 }

@@ -1,9 +1,15 @@
 'use client';
 
-import { useEffect, useState, use } from 'react';
+import { useEffect, useState, use, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Contract, RiskResult, Document, PipelineState } from '@/types';
 import ContractViewer from '@/components/contract/ContractViewer';
+import Toast, { ToastMessage } from '@/components/ui/Toast';
+import { useMembership } from '@/components/providers/MembershipProvider';
+import { AccessRestricted } from '@/components/ui/PermissionGuard';
+import { SkeletonContractViewer } from '@/components/ui/Skeleton';
+
+let toastCounter = 0;
 
 export default function ContractDetailPage({
   params,
@@ -12,11 +18,13 @@ export default function ContractDetailPage({
 }) {
   const { id } = use(params);
   const [contract, setContract] = useState<Contract | null>(null);
+  const [accessDenied, setAccessDenied] = useState(false);
   const [risks, setRisks] = useState<RiskResult[]>([]);
   const [linkedDocs, setLinkedDocs] = useState<Document[]>([]);
   const [availableDocs, setAvailableDocs] = useState<Document[]>([]);
   const [analyzing, setAnalyzing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [pipeline, setPipeline] = useState<PipelineState[]>([
     { step: 'text-extract', status: 'pending', label: 'Text Ready' },
     { step: 'ocr-docs', status: 'pending', label: 'Docs Linked' },
@@ -24,13 +32,21 @@ export default function ContractDetailPage({
     { step: 'risks-ready', status: 'pending', label: 'Risks Found' },
   ]);
   const supabase = createClient();
+  const { membership, loading: membershipLoading, can, isAdmin } = useMembership();
 
-  useEffect(() => {
-    fetchData();
-  }, [id]);
+  const canAnalyze = can('run_analysis');
+  const canViewAll = can('view_all_contracts');
 
-  const fetchData = async () => {
-    // Fetch contract
+  const addToast = (type: 'success' | 'error', message: string) => {
+    const idNum = ++toastCounter;
+    setToasts((prev) => [...prev, { id: idNum, type, message }]);
+  };
+
+  const dismissToast = (toastId: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== toastId));
+  };
+
+  const fetchData = useCallback(async () => {
     const { data: contractData } = await supabase
       .from('contracts')
       .select('*')
@@ -38,9 +54,16 @@ export default function ContractDetailPage({
       .single();
 
     if (contractData) {
+      // Enforce view_all_contracts for direct URL access
+      if (membership && !isAdmin && !canViewAll && contractData.user_id !== membership.userId) {
+        setAccessDenied(true);
+        setLoading(false);
+        return;
+      }
+
+      setAccessDenied(false);
       setContract(contractData);
 
-      // Update pipeline
       setPipeline((prev) =>
         prev.map((p) =>
           p.step === 'text-extract'
@@ -119,22 +142,40 @@ export default function ContractDetailPage({
     }
 
     setLoading(false);
-  };
+  }, [supabase, id, membership, isAdmin, canViewAll]);
+
+  useEffect(() => {
+    if (!membershipLoading) {
+      fetchData();
+    }
+  }, [membershipLoading, fetchData]);
 
   const handleLinkDocument = async (documentId: string) => {
     try {
-      await fetch(`/api/contracts/${id}/link-document`, {
+      const res = await fetch(`/api/contracts/${id}/link-document`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ documentId }),
       });
-      fetchData(); // refresh lists
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        addToast('error', body.error || 'Failed to link document.');
+        return;
+      }
+      addToast('success', 'Document linked to contract.');
+      fetchData();
     } catch (err) {
       console.error('Failed to link document:', err);
+      addToast('error', 'Network error linking document.');
     }
   };
 
   const handleAnalyze = async () => {
+    if (!canAnalyze) {
+      addToast('error', 'You do not have permission to run AI analysis.');
+      return;
+    }
+
     setAnalyzing(true);
     setPipeline((prev) =>
       prev.map((p) =>
@@ -146,9 +187,9 @@ export default function ContractDetailPage({
       const res = await fetch(`/api/contracts/${id}/analyze`, {
         method: 'POST',
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      if (data.risks) {
+      if (res.ok && data.risks) {
         setRisks(data.risks);
         setPipeline((prev) =>
           prev.map((p) => {
@@ -158,11 +199,14 @@ export default function ContractDetailPage({
             return p;
           })
         );
-      } else if (data.error) {
-        throw new Error(data.error);
+        addToast('success', `Analysis complete — ${data.risks.length} clause(s) flagged.`);
+      } else {
+        throw new Error(data.error || 'Analysis failed. Please try again.');
       }
-    } catch (err) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Analysis failed. Please try again.';
       console.error('Analysis failed:', err);
+      addToast('error', message);
       setPipeline((prev) =>
         prev.map((p) =>
           p.step === 'gemini-analysis' ? { ...p, status: 'error' } : p
@@ -173,50 +217,44 @@ export default function ContractDetailPage({
     setAnalyzing(false);
   };
 
-  if (loading) {
+  if (loading || membershipLoading) {
+    return <SkeletonContractViewer />;
+  }
+
+  if (accessDenied) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100vh',
-          color: 'var(--text-muted)',
-        }}
-      >
-        Loading contract...
-      </div>
+      <AccessRestricted
+        title="Contract Access Restricted"
+        description="You only have permission to view contracts you uploaded. Ask your organization admin to enable View All Contracts if you need access."
+      />
     );
   }
 
   if (!contract) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100vh',
-          color: 'var(--text-muted)',
-        }}
-      >
-        Contract not found
-      </div>
+      <AccessRestricted
+        title="Contract Not Found"
+        description="This contract may have been deleted or does not belong to your organization."
+      />
     );
   }
 
   return (
-    <ContractViewer
-      contractName={contract.name}
-      contractText={contract.raw_text || ''}
-      risks={risks}
-      linkedDocuments={linkedDocs}
-      availableDocuments={availableDocs}
-      pipeline={pipeline}
-      expiryDate={contract.expiry_date}
-      onAnalyze={handleAnalyze}
-      onLinkDocument={handleLinkDocument}
-      analyzing={analyzing}
-    />
+    <>
+      <ContractViewer
+        contractName={contract.name}
+        contractText={contract.raw_text || ''}
+        risks={risks}
+        linkedDocuments={linkedDocs}
+        availableDocuments={availableDocs}
+        pipeline={pipeline}
+        expiryDate={contract.expiry_date}
+        onAnalyze={handleAnalyze}
+        onLinkDocument={handleLinkDocument}
+        analyzing={analyzing}
+        canAnalyze={canAnalyze}
+      />
+      <Toast toasts={toasts} onDismiss={dismissToast} />
+    </>
   );
 }

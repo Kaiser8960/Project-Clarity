@@ -6,7 +6,7 @@ import RiskPanel from './RiskPanel';
 import PipelineBar from './PipelineBar';
 import LinkedDocsSidebar from './LinkedDocsSidebar';
 import { useState } from 'react';
-import { RefreshCw, Search, CalendarDays } from 'lucide-react';
+import { RefreshCw, Search, CalendarDays, Lock } from 'lucide-react';
 
 interface ContractViewerProps {
   contractName: string;
@@ -19,6 +19,7 @@ interface ContractViewerProps {
   onAnalyze: () => void;
   onLinkDocument: (documentId: string) => void;
   analyzing: boolean;
+  canAnalyze?: boolean;
 }
 
 export default function ContractViewer({
@@ -32,6 +33,7 @@ export default function ContractViewer({
   onAnalyze,
   onLinkDocument,
   analyzing,
+  canAnalyze = true,
 }: ContractViewerProps) {
   const [selectedRiskIndex, setSelectedRiskIndex] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<'text' | 'risks' | 'docs'>('text');
@@ -71,7 +73,18 @@ export default function ContractViewer({
         {contractName}
       </h2>
 
-      {risks.length > 0 && !analyzing ? (
+      {!canAnalyze ? (
+        <button
+          type="button"
+          className="btn-locked"
+          disabled
+          title="Your organization admin has restricted AI contract analysis for your account"
+          style={{ padding: '6px 12px', fontSize: '12px' }}
+        >
+          <Lock size={13} />
+          Analysis Restricted
+        </button>
+      ) : risks.length > 0 && !analyzing ? (
         <button
           className="btn-ghost"
           onClick={onAnalyze}

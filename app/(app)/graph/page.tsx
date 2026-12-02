@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { GraphNode, GraphEdgeUI } from '@/types';
 import KnowledgeGraph from '@/components/graph/KnowledgeGraph';
 import NodeDetailPanel from '@/components/graph/NodeDetailPanel';
+import { useMembership } from '@/components/providers/MembershipProvider';
+import { SkeletonGraphCanvas } from '@/components/ui/Skeleton';
 
 export default function GraphPage() {
   const [nodes, setNodes] = useState<GraphNode[]>([]);
@@ -15,36 +17,46 @@ export default function GraphPage() {
     new Set(['contract', 'document', 'clause'])
   );
   const supabase = createClient();
+  const { membership, loading: membershipLoading, can, isAdmin } = useMembership();
+  const canViewAll = can('view_all_contracts');
 
-  useEffect(() => {
-    fetchGraphData();
-  }, []);
-
-  const fetchGraphData = async () => {
-    // Get all contracts
-    const { data: contracts } = await supabase
-      .from('contracts')
-      .select('id, name, word_count');
+  const fetchGraphData = useCallback(async () => {
+    // Get contracts (scoped to own uploads when view_all_contracts is false)
+    let contractsQuery = supabase.from('contracts').select('id, name, word_count');
+    if (membership && !isAdmin && !canViewAll) {
+      contractsQuery = contractsQuery.eq('user_id', membership.userId);
+    }
+    const { data: contracts } = await contractsQuery;
+    const visibleContractIds = new Set((contracts || []).map((c) => c.id));
 
     // Get all documents
     const { data: documents } = await supabase
       .from('documents')
       .select('id, name, file_type');
 
-    // Get all clauses
-    const { data: clauses } = await supabase
-      .from('contract_clauses')
-      .select('id, clause_text, clause_reference, explanation, contract_id');
+    // Get clauses only for visible contracts
+    const { data: clauses } = visibleContractIds.size > 0
+      ? await supabase
+          .from('contract_clauses')
+          .select('id, clause_text, clause_reference, explanation, contract_id')
+          .in('contract_id', Array.from(visibleContractIds))
+      : { data: [] };
 
-    // Get all AI conflict edges
-    const { data: graphEdges } = await supabase
+    // Get AI conflict edges (filtered to visible contracts)
+    const { data: graphEdgesRaw } = await supabase
       .from('graph_edges')
       .select('*');
+    const graphEdges = (graphEdgesRaw || []).filter(
+      (e) => e.source_type !== 'contract' || visibleContractIds.has(e.source_id)
+    );
 
-    // Get all manual contract-document links
-    const { data: manualLinks } = await supabase
-      .from('contract_documents')
-      .select('*');
+    // Get manual contract-document links (filtered to visible contracts)
+    const { data: manualLinks } = visibleContractIds.size > 0
+      ? await supabase
+          .from('contract_documents')
+          .select('*')
+          .in('contract_id', Array.from(visibleContractIds))
+      : { data: [] };
 
     const allNodes: GraphNode[] = [
       ...(contracts || []).map((c) => ({
@@ -93,7 +105,13 @@ export default function GraphPage() {
     setNodes(allNodes);
     setEdges(allEdges);
     setLoading(false);
-  };
+  }, [supabase, membership, isAdmin, canViewAll]);
+
+  useEffect(() => {
+    if (!membershipLoading) {
+      fetchGraphData();
+    }
+  }, [membershipLoading, fetchGraphData]);
 
   const toggleFilter = (type: string) => {
     setFilterTypes((prev) => {
@@ -205,18 +223,8 @@ export default function GraphPage() {
 
         {/* Graph canvas */}
         <div style={{ flex: 1 }}>
-          {loading ? (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: '100%',
-                color: 'var(--text-muted)',
-              }}
-            >
-              Loading graph...
-            </div>
+          {loading || membershipLoading ? (
+            <SkeletonGraphCanvas />
           ) : (
             <KnowledgeGraph
               nodes={filteredNodes}

@@ -24,10 +24,10 @@ export async function DELETE(
       return NextResponse.json({ error: 'You do not have permission to delete contracts' }, { status: 403 });
     }
 
-    // Verify ownership
+    // Verify org / ownership
     const { data: contract } = await supabase
       .from('contracts')
-      .select('file_path, user_id')
+      .select('file_path, user_id, org_id')
       .eq('id', id)
       .single();
 
@@ -35,12 +35,25 @@ export async function DELETE(
       return NextResponse.json({ error: 'Contract not found' }, { status: 404 });
     }
 
-    if (contract.user_id !== user.id) {
+    if (membership) {
+      const sameOrg = contract.org_id && contract.org_id === membership.orgId;
+      const isOwner = contract.user_id === user.id;
+      if (!sameOrg && !isOwner) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
+      if (membership.role !== 'admin' && !isOwner && !hasPermission(membership, 'view_all_contracts')) {
+        return NextResponse.json(
+          { error: 'You do not have permission to delete contracts uploaded by other members' },
+          { status: 403 }
+        );
+      }
+    } else if (contract.user_id !== user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    // Delete analyzed clauses
+    // Delete analyzed clauses & graph edges
     await supabase.from('contract_clauses').delete().eq('contract_id', id);
+    await supabase.from('graph_edges').delete().eq('source_id', id);
 
     // Delete document links
     await supabase.from('contract_documents').delete().eq('contract_id', id);

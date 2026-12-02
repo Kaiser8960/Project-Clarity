@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Contract } from '@/types';
 import { getRetentionStatus } from '@/lib/retention';
 import RetentionPill from '@/components/dms/RetentionPill';
 import Link from 'next/link';
-import { FileText, Trash2 } from 'lucide-react';
+import { FileText, Trash2, Lock, Eye } from 'lucide-react';
 import Toast, { ToastMessage } from '@/components/ui/Toast';
+import { useMembership } from '@/components/providers/MembershipProvider';
+import { SkeletonStatCards, SkeletonContractList } from '@/components/ui/Skeleton';
 
 let toastCounter = 0;
 
@@ -19,6 +21,12 @@ export default function ContractsPage() {
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const supabase = createClient();
+  const { membership, loading: membershipLoading, can, isAdmin } = useMembership();
+
+  const canUpload = can('upload_contracts');
+  const canDelete = can('delete_records');
+  const canViewAll = can('view_all_contracts');
+  const isScopedToOwn = !membershipLoading && Boolean(membership) && !isAdmin && !canViewAll;
 
   const addToast = (type: 'success' | 'error', message: string) => {
     const id = ++toastCounter;
@@ -29,27 +37,42 @@ export default function ContractsPage() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  useEffect(() => {
-    fetchContracts();
-  }, []);
-
-  const fetchContracts = async () => {
-    const { data } = await supabase
+  const fetchContracts = useCallback(async () => {
+    let query = supabase
       .from('contracts')
       .select('*')
       .order('created_at', { ascending: false });
-    setContracts(data || []);
 
-    // Fetch which contracts have actual AI-analyzed clauses saved
-    const { data: clauses } = await supabase
-      .from('contract_clauses')
-      .select('contract_id');
-    if (clauses) {
-      setAnalyzedIds(new Set(clauses.map((c) => c.contract_id)));
+    // Enforce view_all_contracts scoping for restricted staff
+    if (membership && !isAdmin && !canViewAll) {
+      query = query.eq('user_id', membership.userId);
+    }
+
+    const { data } = await query;
+    const list = data || [];
+    setContracts(list);
+
+    // Fetch which visible contracts have actual AI-analyzed clauses saved
+    if (list.length > 0) {
+      const { data: clauses } = await supabase
+        .from('contract_clauses')
+        .select('contract_id')
+        .in('contract_id', list.map((c) => c.id));
+      if (clauses) {
+        setAnalyzedIds(new Set(clauses.map((c) => c.contract_id)));
+      }
+    } else {
+      setAnalyzedIds(new Set());
     }
 
     setLoading(false);
-  };
+  }, [supabase, membership, isAdmin, canViewAll]);
+
+  useEffect(() => {
+    if (!membershipLoading) {
+      fetchContracts();
+    }
+  }, [membershipLoading, fetchContracts]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -76,141 +99,194 @@ export default function ContractsPage() {
       addToast('error', 'Network error. Check your connection and try again.');
     }
     setUploading(false);
-    // Reset input so the same file can be re-uploaded if needed
     e.target.value = '';
   };
 
   const handleDelete = async (id: string) => {
-    await fetch(`/api/contracts/${id}`, { method: 'DELETE' });
-    setContracts((prev) => prev.filter((c) => c.id !== id));
+    try {
+      const res = await fetch(`/api/contracts/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setContracts((prev) => prev.filter((c) => c.id !== id));
+        addToast('success', 'Contract deleted.');
+      } else {
+        const body = await res.json().catch(() => ({}));
+        addToast('error', body.error || 'You do not have permission to delete this contract.');
+      }
+    } catch {
+      addToast('error', 'Network error. Failed to delete contract.');
+    }
     setConfirmingDeleteId(null);
   };
 
+  const isLoading = loading || membershipLoading;
+
   return (
-    <div className="page-wrapper" style={{ padding: '32px 40px' }}>
+    <div className="page-wrapper animate-page-enter" style={{ padding: '32px 40px' }}>
       {/* Header */}
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          gap: '16px',
+          flexWrap: 'wrap',
           marginBottom: '32px',
         }}
       >
         <div>
-          <h1
-            style={{
-              fontSize: '28px',
-              fontWeight: 700,
-              margin: '0 0 4px 0',
-              fontFamily: 'var(--font-serif)',
-            }}
-          >
-            Contracts
-          </h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <h1
+              style={{
+                fontSize: '28px',
+                fontWeight: 700,
+                margin: '0 0 4px 0',
+                fontFamily: 'var(--font-serif)',
+              }}
+            >
+              Contracts
+            </h1>
+            {isScopedToOwn && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '11px',
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--text-secondary)',
+                  background: 'var(--bg-surface)',
+                  border: '0.5px solid var(--border-strong)',
+                  padding: '3px 9px',
+                  borderRadius: '99px',
+                }}
+                title="Your admin has restricted your view to contracts you uploaded"
+              >
+                <Eye size={11} />
+                Your uploads only
+              </span>
+            )}
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: 0 }}>
             Upload and analyze legal contracts with AI
           </p>
         </div>
-        <label className="btn-primary" style={{ cursor: 'pointer' }}>
-          {uploading ? (
-            <>
-              <span
-                className="animate-spin"
-                style={{
-                  width: '14px',
-                  height: '14px',
-                  border: '2px solid transparent',
-                  borderTop: '2px solid var(--bg-primary)',
-                  borderRadius: '50%',
-                  display: 'inline-block',
-                }}
+
+        {!membershipLoading && (
+          canUpload ? (
+            <label className="btn-primary" style={{ cursor: 'pointer' }}>
+              {uploading ? (
+                <>
+                  <span
+                    className="animate-spin"
+                    style={{
+                      width: '14px',
+                      height: '14px',
+                      border: '2px solid transparent',
+                      borderTop: '2px solid var(--bg-primary)',
+                      borderRadius: '50%',
+                      display: 'inline-block',
+                    }}
+                  />
+                  Uploading...
+                </>
+              ) : (
+                '+ Upload Contract'
+              )}
+              <input
+                type="file"
+                accept=".pdf"
+                style={{ display: 'none' }}
+                onChange={handleUpload}
+                disabled={uploading}
               />
-              Uploading...
-            </>
+            </label>
           ) : (
-            '+ Upload Contract'
-          )}
-          <input
-            type="file"
-            accept=".pdf"
-            style={{ display: 'none' }}
-            onChange={handleUpload}
-            disabled={uploading}
-          />
-        </label>
+            <button
+              type="button"
+              className="btn-locked"
+              disabled
+              title="Your organization admin has restricted contract uploads for your account"
+            >
+              <Lock size={13} />
+              Upload Restricted
+            </button>
+          )
+        )}
       </div>
 
       {/* Stats */}
-      <div
-        className="card-stat-grid"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '16px',
-          marginBottom: '32px',
-        }}
-      >
-        <div className="card-stat">
-          <div
-            style={{
-              fontSize: '11px',
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--text-muted)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-              marginBottom: '4px',
-            }}
-          >
-            Total Contracts
+      {isLoading ? (
+        <SkeletonStatCards count={3} />
+      ) : (
+        <div
+          className="card-stat-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '16px',
+            marginBottom: '32px',
+          }}
+        >
+          <div className="card-stat animate-fade-in" style={{ animationDelay: '0ms' }}>
+            <div
+              style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: 'var(--text-muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
+                marginBottom: '4px',
+              }}
+            >
+              Total Contracts
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--accent)' }}>
+              {contracts.length}
+            </div>
           </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--accent)' }}>
-            {contracts.length}
+          <div className="card-stat animate-fade-in" style={{ animationDelay: '40ms' }}>
+            <div
+              style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: 'var(--text-muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
+                marginBottom: '4px',
+              }}
+            >
+              Analyzed
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--retention-safe)' }}>
+              {contracts.filter((c) => analyzedIds.has(c.id)).length}
+            </div>
+          </div>
+          <div className="card-stat animate-fade-in" style={{ animationDelay: '80ms' }}>
+            <div
+              style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: 'var(--text-muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
+                marginBottom: '4px',
+              }}
+            >
+              Expiring Soon
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--retention-expiring)' }}>
+              {contracts.filter((c) => getRetentionStatus(c.expiry_date) === 'expiring').length}
+            </div>
           </div>
         </div>
-        <div className="card-stat">
-          <div
-            style={{
-              fontSize: '11px',
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--text-muted)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-              marginBottom: '4px',
-            }}
-          >
-            Analyzed
-          </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--retention-safe)' }}>
-            {contracts.filter((c) => analyzedIds.has(c.id)).length}
-          </div>
-        </div>
-        <div className="card-stat">
-          <div
-            style={{
-              fontSize: '11px',
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--text-muted)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-              marginBottom: '4px',
-            }}
-          >
-            Expiring Soon
-          </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--retention-expiring)' }}>
-            {contracts.filter((c) => getRetentionStatus(c.expiry_date) === 'expiring').length}
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Contract list */}
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
-          Loading contracts...
-        </div>
+      {isLoading ? (
+        <SkeletonContractList rows={5} />
       ) : contracts.length === 0 ? (
         <div
+          className="animate-fade-in"
           style={{
             textAlign: 'center',
             padding: '80px 20px',
@@ -221,10 +297,12 @@ export default function ContractsPage() {
             <FileText size={48} color="var(--text-muted)" />
           </div>
           <h3 style={{ fontSize: '18px', fontWeight: 500, margin: '0 0 8px 0', color: 'var(--text-secondary)' }}>
-            No contracts yet
+            {isScopedToOwn ? 'No contracts uploaded by you yet' : 'No contracts yet'}
           </h3>
           <p style={{ fontSize: '14px', margin: 0 }}>
-            Upload your first contract to get started with AI risk analysis
+            {canUpload
+              ? 'Upload your first contract to get started with AI risk analysis'
+              : 'Contact your organization admin to request upload or view-all permissions'}
           </p>
         </div>
       ) : (
@@ -234,7 +312,7 @@ export default function ContractsPage() {
               key={contract.id}
               className="card animate-fade-in"
               style={{
-                animationDelay: `${i * 50}ms`,
+                animationDelay: `${Math.min(i * 45, 360)}ms`,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -291,37 +369,39 @@ export default function ContractsPage() {
                 </div>
               </Link>
 
-              {/* Right: retention + delete */}
+              {/* Right: retention + conditional delete */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0, marginLeft: '16px' }}>
                 <RetentionPill status={getRetentionStatus(contract.expiry_date)} />
 
-                {confirmingDeleteId === contract.id ? (
-                  <div className="animate-expand-x" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>Delete?</span>
+                {canDelete && (
+                  confirmingDeleteId === contract.id ? (
+                    <div className="animate-expand-x" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>Delete?</span>
+                      <button
+                        className="btn-ghost"
+                        onClick={() => handleDelete(contract.id)}
+                        style={{ fontSize: '12px', padding: '4px 10px', color: 'var(--risk-high-text)' }}
+                      >
+                        Yes
+                      </button>
+                      <button
+                        className="btn-ghost"
+                        onClick={() => setConfirmingDeleteId(null)}
+                        style={{ fontSize: '12px', padding: '4px 10px' }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       className="btn-ghost"
-                      onClick={() => handleDelete(contract.id)}
-                      style={{ fontSize: '12px', padding: '4px 10px', color: 'var(--risk-high-text)' }}
+                      onClick={() => setConfirmingDeleteId(contract.id)}
+                      style={{ padding: '6px', color: 'var(--text-muted)' }}
+                      title="Delete contract"
                     >
-                      Yes
+                      <Trash2 size={15} />
                     </button>
-                    <button
-                      className="btn-ghost"
-                      onClick={() => setConfirmingDeleteId(null)}
-                      style={{ fontSize: '12px', padding: '4px 10px' }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    className="btn-ghost"
-                    onClick={() => setConfirmingDeleteId(contract.id)}
-                    style={{ padding: '6px', color: 'var(--text-muted)' }}
-                    title="Delete contract"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  )
                 )}
               </div>
             </div>

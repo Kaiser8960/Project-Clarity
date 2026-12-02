@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import Toast, { ToastMessage } from '@/components/ui/Toast';
 import { DEFAULT_STAFF_PERMISSIONS, type Permission } from '@/lib/permissions-shared';
+import { SkeletonAdminDashboard } from '@/components/ui/Skeleton';
+import { useMembership } from '@/components/providers/MembershipProvider';
 
 let toastCounter = 0;
 
@@ -42,19 +44,28 @@ export default function AdminPage() {
   };
   const dismissToast = (id: number) => setToasts((prev) => prev.filter((t) => t.id !== id));
 
+  const { membership, loading: membershipLoading } = useMembership();
+
   const loadData = useCallback(async () => {
-    const [meRes, staffRes] = await Promise.all([
-      fetch('/api/admin/me'),
-      fetch('/api/admin/staff'),
-    ]);
-    if (!meRes.ok || !staffRes.ok) {
+    if (membershipLoading) return;
+    if (!membership || membership.role !== 'admin') {
       router.push('/contracts');
       return;
     }
-    setOrg(await meRes.json());
+    setOrg({
+      orgId: membership.orgId,
+      orgName: membership.orgName,
+      joinCode: membership.joinCode,
+      role: membership.role,
+    });
+    const staffRes = await fetch('/api/admin/staff');
+    if (!staffRes.ok) {
+      router.push('/contracts');
+      return;
+    }
     setStaff(await staffRes.json());
     setLoading(false);
-  }, [router]);
+  }, [membership, membershipLoading, router]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -100,16 +111,12 @@ export default function AdminPage() {
   const staffMembers = staff.filter((m) => m.role === 'staff');
   const adminMembers = staff.filter((m) => m.role === 'admin');
 
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', color: 'var(--text-muted)' }}>
-        Loading...
-      </div>
-    );
+  if (loading || membershipLoading) {
+    return <SkeletonAdminDashboard />;
   }
 
   return (
-    <div style={{ padding: '40px 48px', height: '100%', minHeight: '100vh' }}>
+    <div className="page-wrapper animate-page-enter" style={{ padding: '40px 48px', height: '100%', minHeight: '100vh' }}>
       {/* Header */}
       <div style={{ marginBottom: '32px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>

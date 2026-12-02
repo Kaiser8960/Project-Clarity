@@ -35,6 +35,19 @@ export async function POST(
       return NextResponse.json({ error: 'Contract not found' }, { status: 404 });
     }
 
+    // Enforce view_all_contracts scoping on analysis as well
+    if (
+      membership &&
+      membership.role !== 'admin' &&
+      !hasPermission(membership, 'view_all_contracts') &&
+      contract.user_id !== user.id
+    ) {
+      return NextResponse.json(
+        { error: 'You do not have permission to access this contract' },
+        { status: 403 }
+      );
+    }
+
     if (!contract.raw_text) {
       return NextResponse.json(
         { error: 'No text extracted from contract' },

@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Shield } from 'lucide-react';
 import Toast, { ToastMessage } from '@/components/ui/Toast';
 import { type Permission, DEFAULT_STAFF_PERMISSIONS } from '@/lib/permissions-shared';
+import { SkeletonStaffPermissions } from '@/components/ui/Skeleton';
 
 let toastCounter = 0;
 
@@ -89,17 +90,13 @@ export default function StaffPermissionsPage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', color: 'var(--text-muted)' }}>
-        Loading...
-      </div>
-    );
+    return <SkeletonStaffPermissions />;
   }
 
   const enabledCount = Object.values(permissions).filter(Boolean).length;
 
   return (
-    <div className="page-wrapper" style={{ padding: '32px 40px', maxWidth: '640px' }}>
+    <div className="page-wrapper animate-page-enter" style={{ padding: '32px 40px', maxWidth: '640px' }}>
       {/* Back link */}
       <button
         onClick={() => router.push('/admin')}

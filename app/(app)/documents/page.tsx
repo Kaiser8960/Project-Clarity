@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Document } from '@/types';
 import { getRetentionStatus } from '@/lib/retention';
 import DocumentTable from '@/components/dms/DocumentTable';
 import UploadDropzone from '@/components/dms/UploadDropzone';
 import Toast, { ToastMessage } from '@/components/ui/Toast';
+import { useMembership } from '@/components/providers/MembershipProvider';
+import { RestrictedNoticeCard } from '@/components/ui/PermissionGuard';
+import { SkeletonStatCards, SkeletonDocumentTable } from '@/components/ui/Skeleton';
 
 let toastCounter = 0;
 
@@ -16,6 +19,10 @@ export default function DocumentsPage() {
   const [activeTab, setActiveTab] = useState('all');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const supabase = createClient();
+  const { loading: membershipLoading, can } = useMembership();
+
+  const canUpload = can('upload_documents');
+  const canDelete = can('delete_records');
 
   const addToast = (type: 'success' | 'error', message: string) => {
     const id = ++toastCounter;
@@ -26,18 +33,18 @@ export default function DocumentsPage() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  useEffect(() => {
-    fetchDocuments();
-  }, []);
-
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     const { data } = await supabase
       .from('documents')
       .select('*, contract_documents(contract_id)')
       .order('created_at', { ascending: false });
     setDocuments((data as Document[]) || []);
     setLoading(false);
-  };
+  }, [supabase]);
+
+  useEffect(() => {
+    fetchDocuments();
+  }, [fetchDocuments]);
 
   const handleUpload = async (files: File[]) => {
     for (const file of files) {
@@ -81,8 +88,18 @@ export default function DocumentsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    await supabase.from('documents').delete().eq('id', id);
-    setDocuments((prev) => prev.filter((d) => d.id !== id));
+    try {
+      const res = await fetch(`/api/documents/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setDocuments((prev) => prev.filter((d) => d.id !== id));
+        addToast('success', 'Document deleted.');
+      } else {
+        const body = await res.json().catch(() => ({}));
+        addToast('error', body.error || 'You do not have permission to delete this document.');
+      }
+    } catch {
+      addToast('error', 'Network error. Failed to delete document.');
+    }
   };
 
   const filteredDocs = documents.filter((doc) => {
@@ -115,8 +132,10 @@ export default function DocumentsPage() {
     { id: 'deleted', label: 'Deleted' },
   ];
 
+  const isLoading = loading || membershipLoading;
+
   return (
-    <div className="page-wrapper" style={{ padding: '32px 40px' }}>
+    <div className="page-wrapper animate-page-enter" style={{ padding: '32px 40px' }}>
       {/* Header */}
       <div style={{ marginBottom: '32px' }}>
         <h1
@@ -135,40 +154,48 @@ export default function DocumentsPage() {
       </div>
 
       {/* Stat cards */}
-      <div
-        className="card-stat-grid"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '16px',
-          marginBottom: '24px',
-        }}
-      >
-        {[
-          { label: 'Total Documents', value: documents.length, color: 'var(--accent)' },
-          { label: 'OCR Processed', value: ocrCount, color: 'var(--risk-crossdoc-text)' },
-          { label: 'Expiring in 30d', value: expiringCount, color: 'var(--retention-expiring)' },
-          { label: 'Scheduled Delete', value: expiredCount, color: 'var(--retention-expired)' },
-        ].map((stat) => (
-          <div className="card-stat" key={stat.label}>
+      {isLoading ? (
+        <SkeletonStatCards count={4} />
+      ) : (
+        <div
+          className="card-stat-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: '16px',
+            marginBottom: '24px',
+          }}
+        >
+          {[
+            { label: 'Total Documents', value: documents.length, color: 'var(--accent)' },
+            { label: 'OCR Processed', value: ocrCount, color: 'var(--risk-crossdoc-text)' },
+            { label: 'Expiring in 30d', value: expiringCount, color: 'var(--retention-expiring)' },
+            { label: 'Scheduled Delete', value: expiredCount, color: 'var(--retention-expired)' },
+          ].map((stat, idx) => (
             <div
-              style={{
-                fontSize: '11px',
-                fontFamily: 'var(--font-mono)',
-                color: 'var(--text-muted)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-                marginBottom: '4px',
-              }}
+              className="card-stat animate-fade-in"
+              style={{ animationDelay: `${idx * 40}ms` }}
+              key={stat.label}
             >
-              {stat.label}
+              <div
+                style={{
+                  fontSize: '11px',
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--text-muted)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px',
+                  marginBottom: '4px',
+                }}
+              >
+                {stat.label}
+              </div>
+              <div style={{ fontSize: '28px', fontWeight: 700, color: stat.color }}>
+                {stat.value}
+              </div>
             </div>
-            <div style={{ fontSize: '28px', fontWeight: 700, color: stat.color }}>
-              {stat.value}
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Tab filters */}
       <div className="filter-pill-row" style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
@@ -185,21 +212,28 @@ export default function DocumentsPage() {
 
       {/* Table */}
       <div className="surface" style={{ marginBottom: '24px', overflow: 'hidden' }}>
-        {loading ? (
-          <div style={{ padding: '60px', textAlign: 'center', color: 'var(--text-muted)' }}>
-            Loading documents...
-          </div>
+        {isLoading ? (
+          <SkeletonDocumentTable rows={5} />
         ) : (
           <DocumentTable
             documents={filteredDocs}
-            onDelete={handleDelete}
+            onDelete={canDelete ? handleDelete : undefined}
             onProcess={handleProcessOcr}
           />
         )}
       </div>
 
-      {/* Upload zone */}
-      <UploadDropzone onUpload={handleUpload} />
+      {/* Upload zone (or restricted notice) */}
+      {!membershipLoading && (
+        canUpload ? (
+          <UploadDropzone onUpload={handleUpload} />
+        ) : (
+          <RestrictedNoticeCard
+            title="Document uploads are restricted"
+            description="Your organization admin has disabled document uploads for your account."
+          />
+        )
+      )}
 
       <Toast toasts={toasts} onDismiss={dismissToast} />
     </div>
