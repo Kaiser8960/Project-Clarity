@@ -40,24 +40,153 @@ export default function KnowledgeGraph({
 }: KnowledgeGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
+
+  // Track the mounted ForceGraph2D instance via state + ref so forces ALWAYS apply
+  // immediately once the dynamic import finishes mounting (fixes first-load clumping).
   const graphRef = useRef<any>(null);
+  const [graphInstance, setGraphInstance] = useState<any>(null);
   const hasAutoFitRef = useRef(false);
+
+  // Cache settled node coordinates across filter toggles so nodes stay in place
+  const positionCacheRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+
   const [cursor, setCursor] = useState<'default' | 'pointer'>('default');
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
 
-  // Memoize graphData so D3's x/y/vx/vy mutations remain stable between renders
-  const graphData = useMemo(() => ({
-    nodes: nodes.map((n) => ({
-      ...n,
-      val: n.type === 'contract' ? 3.8 : n.type === 'document' ? 2.8 : 1.7,
-    })),
-    links: edges.map((e) => ({ ...e, source: e.source, target: e.target })),
-  }), [nodes, edges]);
-
-  // Reset auto-fit when node set changes substantially
+  // Detect the exact frame ForceGraph2D finishes dynamic-import mounting
   useEffect(() => {
-    hasAutoFitRef.current = false;
-  }, [nodes.length]);
+    if (nodes.length === 0 || graphInstance) return;
+    let rafId = 0;
+    const checkMounted = () => {
+      if (graphRef.current) {
+        setGraphInstance(graphRef.current);
+      } else {
+        rafId = requestAnimationFrame(checkMounted);
+      }
+    };
+    rafId = requestAnimationFrame(checkMounted);
+    return () => cancelAnimationFrame(rafId);
+  }, [nodes.length, graphInstance]);
+
+  // Build deterministic initial layout (contracts spaced evenly; children fanned in a ring)
+  // while restoring cached positions for any node we've already laid out.
+  const graphData = useMemo(() => {
+    const cache = positionCacheRef.current;
+
+    const contractNodes = nodes.filter((n) => n.type === 'contract');
+    const contractCenters = new Map<string, { x: number; y: number }>();
+
+    const cols = Math.min(3, Math.max(1, contractNodes.length));
+    const spacingX = 390;
+    const spacingY = 340;
+
+    contractNodes.forEach((c, i) => {
+      const existing = cache.get(c.id);
+      if (existing) {
+        contractCenters.set(c.id, existing);
+        return;
+      }
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const totalInRow = Math.min(cols, contractNodes.length - row * cols);
+      const x = (col - (totalInRow - 1) / 2) * spacingX;
+      const y = row * spacingY;
+      contractCenters.set(c.id, { x, y });
+    });
+
+    // Map each non-contract node to its parent contract (if linked)
+    const parentContractByNode = new Map<string, string>();
+    for (const e of edges) {
+      if (contractCenters.has(e.source) && !contractCenters.has(e.target)) {
+        parentContractByNode.set(e.target, e.source);
+      } else if (contractCenters.has(e.target) && !contractCenters.has(e.source)) {
+        parentContractByNode.set(e.source, e.target);
+      }
+    }
+
+    // Group children by parent contract so they fan evenly in a ring
+    const childrenByParent = new Map<string, string[]>();
+    const orphanNodes: string[] = [];
+    for (const n of nodes) {
+      if (n.type === 'contract') continue;
+      const parent = parentContractByNode.get(n.id);
+      if (parent) {
+        const list = childrenByParent.get(parent) || [];
+        list.push(n.id);
+        childrenByParent.set(parent, list);
+      } else {
+        orphanNodes.push(n.id);
+      }
+    }
+
+    const seededNodes = nodes.map((n) => {
+      const val = n.type === 'contract' ? 3.8 : n.type === 'document' ? 2.8 : 1.7;
+      const cached = cache.get(n.id);
+      if (cached) {
+        return { ...n, val, x: cached.x, y: cached.y };
+      }
+
+      if (n.type === 'contract') {
+        const center = contractCenters.get(n.id) || { x: 0, y: 0 };
+        return { ...n, val, x: center.x, y: center.y };
+      }
+
+      const parent = parentContractByNode.get(n.id);
+      if (parent) {
+        const center = contractCenters.get(parent) || { x: 0, y: 0 };
+        const siblings = childrenByParent.get(parent) || [n.id];
+        const idx = siblings.indexOf(n.id);
+        const angle = (idx / Math.max(1, siblings.length)) * 2 * Math.PI - Math.PI / 2;
+        const ringRadius = n.type === 'document' ? 145 : 130;
+        return {
+          ...n,
+          val,
+          x: center.x + Math.cos(angle) * ringRadius,
+          y: center.y + Math.sin(angle) * ringRadius,
+        };
+      }
+
+      // Standalone nodes (e.g. unlinked documents or when Contracts filter is off)
+      const orphanIdx = orphanNodes.indexOf(n.id);
+      const orphanCols = Math.min(5, Math.max(1, orphanNodes.length));
+      const oCol = orphanIdx % orphanCols;
+      const oRow = Math.floor(orphanIdx / orphanCols);
+      return {
+        ...n,
+        val,
+        x: (oCol - (Math.min(orphanCols, orphanNodes.length - oRow * orphanCols) - 1) / 2) * 140,
+        y: (contractNodes.length > 0 ? 220 : 0) + oRow * 120,
+      };
+    });
+
+    return {
+      nodes: seededNodes,
+      links: edges.map((e) => ({ ...e, source: e.source, target: e.target })),
+    };
+  }, [nodes, edges]);
+
+  // Pre-compute directly connected neighbors for hover/selection focus highlighting
+  const activeFocusId = hoveredNodeId ?? selectedNodeId ?? null;
+  const connectedNodeIds = useMemo(() => {
+    const set = new Set<string>();
+    if (!activeFocusId) return set;
+    set.add(activeFocusId);
+    for (const e of edges) {
+      if (e.source === activeFocusId) set.add(e.target);
+      if (e.target === activeFocusId) set.add(e.source);
+    }
+    return set;
+  }, [activeFocusId, edges]);
+
+  // Save current positions into the cache
+  const saveNodePositions = useCallback(() => {
+    const cache = positionCacheRef.current;
+    for (const n of graphData.nodes as any[]) {
+      if (typeof n.x === 'number' && typeof n.y === 'number') {
+        cache.set(n.id, { x: n.x, y: n.y });
+      }
+    }
+  }, [graphData.nodes]);
 
   // Resize observer to keep the graph canvas responsive
   useEffect(() => {
@@ -74,19 +203,22 @@ export default function KnowledgeGraph({
     return () => resizeObserver.disconnect();
   }, []);
 
-  // Configure force spacing & smooth damping
+  // Configure force spacing immediately when ForceGraph2D mounts OR graphData changes
   useEffect(() => {
-    if (graphRef.current && graphData.nodes.length > 0) {
-      const linkForce = graphRef.current.d3Force('link');
-      if (linkForce) {
-        linkForce.distance((link: any) => (link.type === 'conflict' ? 165 : 130));
-      }
-      const chargeForce = graphRef.current.d3Force('charge');
-      if (chargeForce) {
-        chargeForce.strength(-220);
-      }
+    if (!graphInstance || graphData.nodes.length === 0) return;
+
+    const linkForce = graphInstance.d3Force('link');
+    if (linkForce) {
+      linkForce.distance((link: any) => (link.type === 'conflict' ? 165 : 135));
     }
-  }, [graphData.nodes.length]);
+    const chargeForce = graphInstance.d3Force('charge');
+    if (chargeForce) {
+      chargeForce.strength(-260);
+    }
+
+    // Reheat simulation with our configured forces so the very first render is well-spaced
+    graphInstance.d3ReheatSimulation?.();
+  }, [graphInstance, graphData]);
 
   // Helper: find node under pointer using graph coordinates
   const findNodeAtEvent = useCallback(
@@ -124,8 +256,8 @@ export default function KnowledgeGraph({
         if (graphRef.current && closestNode.x != null && closestNode.y != null) {
           graphRef.current.centerAt(closestNode.x, closestNode.y, 450);
           const currentZoom = graphRef.current.zoom?.() ?? 1;
-          if (currentZoom < 1.35) {
-            graphRef.current.zoom(1.45, 450);
+          if (currentZoom < 1.25) {
+            graphRef.current.zoom(1.35, 450);
           }
         }
       }
@@ -156,7 +288,7 @@ export default function KnowledgeGraph({
 
   const handleFitView = () => {
     if (!graphRef.current) return;
-    graphRef.current.zoomToFit(450, 60);
+    graphRef.current.zoomToFit(450, 100);
   };
 
   return (
@@ -186,10 +318,12 @@ export default function KnowledgeGraph({
           graphData={graphData}
           nodeLabel=""
           nodeColor={(node: any) => NODE_COLORS[node.type as keyof typeof NODE_COLORS]?.fill || '#999'}
+          onNodeDragEnd={() => saveNodePositions()}
           onEngineStop={() => {
+            saveNodePositions();
             if (!hasAutoFitRef.current && graphRef.current) {
               hasAutoFitRef.current = true;
-              graphRef.current.zoomToFit(450, 60);
+              graphRef.current.zoomToFit(450, 100);
             }
           }}
           nodeCanvasObject={(node: any, ctx, globalScale) => {
@@ -198,7 +332,13 @@ export default function KnowledgeGraph({
 
             const isSelected = selectedNodeId === node.id;
             const isHovered = hoveredNodeId === node.id;
+            const isDimmed = Boolean(activeFocusId) && !connectedNodeIds.has(node.id);
             const radius = node.val * 4;
+
+            ctx.save();
+            if (isDimmed) {
+              ctx.globalAlpha = 0.22;
+            }
 
             // Soft halo for selected or hovered node
             if (isSelected || isHovered) {
@@ -207,7 +347,7 @@ export default function KnowledgeGraph({
               ctx.fillStyle = colors.border;
               ctx.globalAlpha = isSelected ? 0.22 : 0.12;
               ctx.fill();
-              ctx.globalAlpha = 1;
+              ctx.globalAlpha = isDimmed ? 0.22 : 1;
             }
 
             // Core node circle
@@ -219,14 +359,18 @@ export default function KnowledgeGraph({
             ctx.strokeStyle = colors.border;
             ctx.stroke();
 
-            // Zoom-aware crisp pill label (always show contracts/docs; show clauses when zoomed in or active)
+            // Zoom-aware crisp pill label (stays proportional at all zoom levels)
             const showLabel =
-              node.type !== 'clause' || globalScale >= 0.75 || isSelected || isHovered;
-            if (!showLabel) return;
+              node.type !== 'clause' || globalScale >= 0.7 || isSelected || isHovered;
+            if (!showLabel) {
+              ctx.restore();
+              return;
+            }
 
             const rawLabel = node.label || '';
             const label = rawLabel.length > 24 ? rawLabel.slice(0, 22) + '…' : rawLabel;
-            const fontSize = Math.max(9, Math.min(13, 12 / globalScale));
+            // Keep screen-space label size consistent (~11px) so zoomed-in labels never swell over nodes
+            const fontSize = Math.max(3.5, Math.min(13, 11 / globalScale));
             ctx.font = `${isSelected || isHovered ? 600 : 500} ${fontSize}px "DM Mono", monospace`;
 
             const textWidth = ctx.measureText(label).width;
@@ -234,7 +378,6 @@ export default function KnowledgeGraph({
             const padY = 2.5 / globalScale;
             const labelY = node.y + radius + fontSize * 1.15;
 
-            // Crisp pill background behind label so edges never obscure text
             const pillX = node.x - textWidth / 2 - padX;
             const pillY = labelY - fontSize / 2 - padY;
             const pillW = textWidth + padX * 2;
@@ -243,7 +386,7 @@ export default function KnowledgeGraph({
 
             ctx.beginPath();
             ctx.roundRect(pillX, pillY, pillW, pillH, pillR);
-            ctx.fillStyle = isSelected ? 'rgba(255, 255, 255, 0.98)' : 'rgba(255, 255, 255, 0.88)';
+            ctx.fillStyle = isSelected ? 'rgba(255, 255, 255, 0.98)' : 'rgba(255, 255, 255, 0.9)';
             ctx.fill();
             ctx.lineWidth = 0.6 / globalScale;
             ctx.strokeStyle = isSelected ? colors.border : 'rgba(0, 0, 0, 0.08)';
@@ -253,17 +396,32 @@ export default function KnowledgeGraph({
             ctx.textBaseline = 'middle';
             ctx.fillStyle = colors.text;
             ctx.fillText(label, node.x, labelY);
+
+            ctx.restore();
           }}
-          linkColor={(link: any) => EDGE_COLORS[link.type as keyof typeof EDGE_COLORS] || '#999'}
-          linkWidth={(link: any) => (link.type === 'conflict' ? 2 : 1.1)}
+          linkColor={(link: any) => {
+            const src = typeof link.source === 'object' ? link.source.id : link.source;
+            const tgt = typeof link.target === 'object' ? link.target.id : link.target;
+            if (activeFocusId && src !== activeFocusId && tgt !== activeFocusId) {
+              return 'rgba(160, 160, 160, 0.16)';
+            }
+            return EDGE_COLORS[link.type as keyof typeof EDGE_COLORS] || '#999';
+          }}
+          linkWidth={(link: any) => {
+            const src = typeof link.source === 'object' ? link.source.id : link.source;
+            const tgt = typeof link.target === 'object' ? link.target.id : link.target;
+            const isHighlighted = activeFocusId && (src === activeFocusId || tgt === activeFocusId);
+            if (link.type === 'conflict') return isHighlighted ? 2.6 : 2;
+            return isHighlighted ? 1.8 : 1.1;
+          }}
           linkLineDash={(link: any) => (link.type === 'conflict' ? [5, 4] : null)}
           linkDirectionalParticles={(link: any) => (link.type === 'conflict' ? 2 : 0)}
           linkDirectionalParticleWidth={2.5}
           linkDirectionalParticleSpeed={0.004}
-          d3AlphaDecay={0.025}
-          d3VelocityDecay={0.35}
-          warmupTicks={60}
-          cooldownTicks={120}
+          d3AlphaDecay={0.03}
+          d3VelocityDecay={0.38}
+          warmupTicks={40}
+          cooldownTicks={90}
         />
       ) : (
         <div
@@ -290,47 +448,47 @@ export default function KnowledgeGraph({
         </div>
       )}
 
-      {/* Legend overlay */}
+      {/* Compact Legend overlay */}
       <div
         style={{
           position: 'absolute',
-          bottom: '16px',
-          left: '16px',
-          background: 'rgba(255, 255, 255, 0.94)',
+          bottom: '14px',
+          left: '14px',
+          background: 'rgba(255, 255, 255, 0.92)',
           border: '0.5px solid var(--border)',
           borderRadius: '8px',
-          padding: '10px 14px',
+          padding: '8px 12px',
           backdropFilter: 'blur(8px)',
-          fontSize: '11px',
+          fontSize: '10.5px',
           fontFamily: 'var(--font-mono)',
           color: 'var(--text-secondary)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '6px',
+          gap: '4px',
           pointerEvents: 'none',
           boxShadow: 'var(--shadow)',
         }}
       >
-        <span style={{ color: 'var(--text-muted)', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
+        <span style={{ color: 'var(--text-muted)', fontSize: '9.5px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '1px' }}>
           Legend
         </span>
         {[
           { color: '#F59E0B', label: 'Contract' },
-          { color: '#7C3AED', label: 'Linked Document' },
-          { color: '#15803D', label: 'Risk Clause' },
+          { color: '#7C3AED', label: 'Document' },
+          { color: '#15803D', label: 'Clause' },
         ].map(({ color, label }) => (
-          <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: color, flexShrink: 0, display: 'inline-block', border: `1.5px solid ${color}` }} />
+          <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: color, flexShrink: 0, display: 'inline-block' }} />
             {label}
           </div>
         ))}
-        <div style={{ borderTop: '0.5px solid var(--border)', marginTop: '2px', paddingTop: '6px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '18px', height: '1.5px', background: '#059669', display: 'inline-block', flexShrink: 0 }} />
+        <div style={{ borderTop: '0.5px solid var(--border)', marginTop: '2px', paddingTop: '4px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+            <span style={{ width: '14px', height: '1.5px', background: '#059669', display: 'inline-block', flexShrink: 0 }} />
             Linked
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '18px', height: '0px', display: 'inline-block', flexShrink: 0, borderTop: '2px dashed #DC2626', boxSizing: 'border-box' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+            <span style={{ width: '14px', height: '0px', display: 'inline-block', flexShrink: 0, borderTop: '1.5px dashed #DC2626', boxSizing: 'border-box' }} />
             Conflict
           </div>
         </div>
@@ -342,11 +500,11 @@ export default function KnowledgeGraph({
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'absolute',
-            bottom: '16px',
-            right: '16px',
+            bottom: '14px',
+            right: '14px',
             display: 'flex',
             flexDirection: 'column',
-            background: 'rgba(255, 255, 255, 0.94)',
+            background: 'rgba(255, 255, 255, 0.92)',
             border: '0.5px solid var(--border)',
             borderRadius: '8px',
             backdropFilter: 'blur(8px)',
