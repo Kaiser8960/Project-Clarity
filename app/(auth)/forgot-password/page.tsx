@@ -81,8 +81,8 @@ export default function ForgotPasswordPage() {
           <div
             style={{
               padding: '16px',
-              background: 'rgba(61,171,142,0.1)',
-              border: '0.5px solid rgba(61,171,142,0.3)',
+              background: 'rgba(5, 150, 105, 0.08)',
+              border: '0.5px solid rgba(5, 150, 105, 0.25)',
               borderRadius: 'var(--radius)',
               color: 'var(--retention-safe)',
               fontSize: '14px',
@@ -121,8 +121,8 @@ export default function ForgotPasswordPage() {
               <div
                 style={{
                   padding: '10px 14px',
-                  background: 'rgba(220,60,60,0.1)',
-                  border: '0.5px solid rgba(220,60,60,0.3)',
+                  background: 'rgba(220, 38, 38, 0.08)',
+                  border: '0.5px solid rgba(220, 38, 38, 0.25)',
                   borderRadius: 'var(--radius-sm)',
                   color: 'var(--risk-high-text)',
                   fontSize: '13px',

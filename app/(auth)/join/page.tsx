@@ -216,8 +216,8 @@ export default function JoinPage() {
             <div
               style={{
                 padding: '10px 14px',
-                background: 'rgba(220,60,60,0.1)',
-                border: '0.5px solid rgba(220,60,60,0.3)',
+                background: 'rgba(220, 38, 38, 0.08)',
+                border: '0.5px solid rgba(220, 38, 38, 0.25)',
                 borderRadius: 'var(--radius-sm)',
                 color: 'var(--risk-high-text)',
                 fontSize: '13px',

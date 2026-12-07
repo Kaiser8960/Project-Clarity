@@ -85,8 +85,8 @@ export default function DocumentTable({
                         borderRadius: '4px',
                         background:
                           doc.extraction_method === 'ocr'
-                            ? 'rgba(83,74,183,0.15)'
-                            : 'rgba(61,171,142,0.15)',
+                            ? 'rgba(124, 58, 237, 0.10)'
+                            : 'rgba(5, 150, 105, 0.10)',
                         color:
                           doc.extraction_method === 'ocr'
                             ? 'var(--risk-crossdoc-text)'
@@ -107,7 +107,8 @@ export default function DocumentTable({
                       <span style={{
                         padding: '2px 8px',
                         borderRadius: '4px',
-                        background: 'rgba(125,222,203,0.1)',
+                        background: 'var(--accent-glow)',
+                        border: '0.5px solid var(--border)',
                         color: 'var(--accent)',
                         fontSize: '11px',
                       }}>
@@ -235,7 +236,7 @@ export default function DocumentTable({
                   style={{
                     padding: '1px 6px',
                     borderRadius: '4px',
-                    background: doc.extraction_method === 'ocr' ? 'rgba(83,74,183,0.15)' : 'rgba(61,171,142,0.15)',
+                    background: doc.extraction_method === 'ocr' ? 'rgba(124, 58, 237, 0.10)' : 'rgba(5, 150, 105, 0.10)',
                     color: doc.extraction_method === 'ocr' ? 'var(--risk-crossdoc-text)' : 'var(--retention-safe)',
                   }}
                 >

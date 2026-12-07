@@ -141,8 +141,8 @@ export default function AdminPage() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '16px', marginBottom: '32px' }}>
         {[
           { label: 'Total Members', value: staff.length, color: 'var(--accent)' },
-          { label: 'Staff', value: staffMembers.length, color: 'var(--risk-crossdoc-text)' },
-          { label: 'Admins', value: adminMembers.length, color: '#AFA9EC' },
+          { label: 'Staff', value: staffMembers.length, color: 'var(--text-secondary)' },
+          { label: 'Admins', value: adminMembers.length, color: 'var(--accent)' },
         ].map((s) => (
           <div className="card-stat" key={s.label}>
             <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
@@ -187,9 +187,9 @@ export default function AdminPage() {
                         <span style={{
                           fontSize: '11px', fontFamily: 'var(--font-mono)',
                           padding: '2px 8px', borderRadius: '999px',
-                          background: member.role === 'admin' ? 'rgba(175,169,236,0.1)' : 'rgba(125,222,203,0.08)',
-                          color: member.role === 'admin' ? '#AFA9EC' : 'var(--accent)',
-                          border: `0.5px solid ${member.role === 'admin' ? 'rgba(175,169,236,0.3)' : 'rgba(125,222,203,0.2)'}`,
+                          background: member.role === 'admin' ? 'var(--accent-glow)' : 'var(--bg-surface)',
+                          color: member.role === 'admin' ? 'var(--accent)' : 'var(--text-secondary)',
+                          border: `0.5px solid ${member.role === 'admin' ? 'var(--border-strong)' : 'var(--border)'}`,
                         }}>
                           {member.role === 'admin' ? (
                             <><Shield size={10} style={{ display: 'inline', marginRight: 3 }} />Admin</>

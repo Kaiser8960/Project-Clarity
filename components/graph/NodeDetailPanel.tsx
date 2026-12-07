@@ -11,9 +11,9 @@ export default function NodeDetailPanel({ node, onClose }: NodeDetailPanelProps)
   if (!node) return null;
 
   const typeColors = {
-    contract: { bg: '#0D2030', border: '#7DDECB', text: '#7DDECB' },
-    document: { bg: '#160D2A', border: '#534AB7', text: '#AFA9EC' },
-    clause: { bg: '#0D1A08', border: '#3B6D11', text: '#7CC93E' },
+    contract: { bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.35)', text: '#92400E' },
+    document: { bg: 'rgba(124, 58, 237, 0.10)', border: 'rgba(124, 58, 237, 0.30)', text: '#5B21B6' },
+    clause:   { bg: 'rgba(21, 128, 61, 0.10)',  border: 'rgba(21, 128, 61, 0.30)',  text: '#166534' },
   };
 
   const colors = typeColors[node.type];

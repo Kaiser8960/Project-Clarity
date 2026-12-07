@@ -23,17 +23,17 @@ export default function PipelineBar({ pipeline }: PipelineBarProps) {
               flexShrink: 0,
               background:
                 step.status === 'done'
-                  ? 'rgba(29,158,117,0.2)'
+                  ? 'rgba(5, 150, 105, 0.12)'
                   : step.status === 'error'
-                    ? 'rgba(239,68,68,0.15)'
+                    ? 'rgba(220, 38, 38, 0.12)'
                     : step.status === 'processing'
-                      ? 'rgba(125,222,203,0.15)'
-                      : 'rgba(255,255,255,0.05)',
+                      ? 'var(--accent-glow)'
+                      : 'var(--bg-surface)',
               border: `1px solid ${
                 step.status === 'done'
-                  ? 'rgba(29,158,117,0.4)'
+                  ? 'rgba(5, 150, 105, 0.35)'
                   : step.status === 'error'
-                    ? 'rgba(239,68,68,0.4)'
+                    ? 'rgba(220, 38, 38, 0.35)'
                     : step.status === 'processing'
                       ? 'var(--accent)'
                       : 'var(--border)'

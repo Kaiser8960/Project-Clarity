@@ -79,12 +79,12 @@ export default function LinkedDocsSidebar({
                     height: '28px',
                     borderRadius: '6px',
                     background: 'var(--node-document-fill)',
-                    border: '0.5px solid var(--node-document-border)',
+                    border: '0.5px solid rgba(124, 58, 237, 0.28)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
-                    color: 'var(--accent)',
+                    color: 'var(--risk-crossdoc-text)',
                   }}
                 >
                   <FileText size={13} />

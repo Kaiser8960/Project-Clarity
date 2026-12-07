@@ -41,14 +41,14 @@
   --retention-expired: #DC2626;
   --retention-permanent: #6B7280;
 
-  /* Graph nodes — stays dark (canvas-based, self-contained) */
+  /* Graph nodes — light-mode soft tints */
   --node-contract-border: #F59E0B;
-  --node-contract-fill: #1C1610;
+  --node-contract-fill: rgba(245, 158, 11, 0.12);
   --node-document-border: #7C3AED;
-  --node-document-fill: #160D2A;
-  --node-clause-border: #3B6D11;
-  --node-clause-fill: #0D1A08;
-  --edge-conflict: #A32D2D;
+  --node-document-fill: rgba(124, 58, 237, 0.10);
+  --node-clause-border: #15803D;
+  --node-clause-fill: rgba(21, 128, 61, 0.10);
+  --edge-conflict: #DC2626;
   --edge-linked: #059669;
 
   /* Sidebar — Harvey-level near-black */
@@ -199,27 +199,27 @@ body {
 }
 
 .retention-safe {
-  background: rgba(61, 171, 142, 0.15);
+  background: rgba(5, 150, 105, 0.10);
   color: var(--retention-safe);
-  border: 0.5px solid rgba(61, 171, 142, 0.3);
+  border: 0.5px solid rgba(5, 150, 105, 0.25);
 }
 
 .retention-expiring {
-  background: rgba(232, 184, 96, 0.15);
+  background: rgba(217, 119, 6, 0.10);
   color: var(--retention-expiring);
-  border: 0.5px solid rgba(232, 184, 96, 0.3);
+  border: 0.5px solid rgba(217, 119, 6, 0.25);
 }
 
 .retention-expired {
-  background: rgba(240, 128, 128, 0.15);
+  background: rgba(220, 38, 38, 0.10);
   color: var(--retention-expired);
-  border: 0.5px solid rgba(240, 128, 128, 0.3);
+  border: 0.5px solid rgba(220, 38, 38, 0.25);
 }
 
 .retention-permanent {
-  background: rgba(74, 101, 128, 0.15);
+  background: rgba(107, 114, 128, 0.10);
   color: var(--retention-permanent);
-  border: 0.5px solid rgba(74, 101, 128, 0.3);
+  border: 0.5px solid rgba(107, 114, 128, 0.25);
 }
 
 /* ─── Card & Surface ────────────────────────────────────────────────── */
@@ -724,9 +724,9 @@ body {
 }
 
 .pipeline-step.done {
-  background: rgba(61, 171, 142, 0.15);
+  background: rgba(5, 150, 105, 0.10);
   color: var(--retention-safe);
-  border-color: rgba(61, 171, 142, 0.3);
+  border-color: rgba(5, 150, 105, 0.25);
 }
 
 .pipeline-step.processing {
@@ -737,9 +737,9 @@ body {
 }
 
 .pipeline-step.error {
-  background: rgba(220, 60, 60, 0.15);
+  background: rgba(220, 38, 38, 0.10);
   color: var(--risk-high-text);
-  border-color: rgba(220, 60, 60, 0.3);
+  border-color: rgba(220, 38, 38, 0.25);
 }
 
 .pipeline-connector {

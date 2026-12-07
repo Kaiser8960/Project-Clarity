@@ -57,10 +57,10 @@ export default function ReportCard({
             borderRadius: '99px',
             background:
               totalRisks === 0
-                ? 'rgba(61,171,142,0.15)'
+                ? 'rgba(5, 150, 105, 0.10)'
                 : high > 0
-                  ? 'rgba(220,60,60,0.15)'
-                  : 'rgba(210,140,20,0.15)',
+                  ? 'rgba(220, 38, 38, 0.10)'
+                  : 'rgba(217, 119, 6, 0.10)',
             color:
               totalRisks === 0
                 ? 'var(--retention-safe)'
