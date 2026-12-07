@@ -141,9 +141,9 @@ export default function GraphPage() {
   const conflictCount = edges.filter((e) => e.type === 'conflict').length;
 
   return (
-    <div style={{ display: 'flex', height: '100vh' }}>
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', width: '100%' }}>
       {/* Main graph area */}
-      <div className="graph-canvas-wrapper" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div className="graph-canvas-wrapper" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         {/* Mobile stat chips — hidden on desktop via CSS */}
         <div className="graph-stat-chips" style={{ display: 'none' }}>
           {[
@@ -271,11 +271,14 @@ export default function GraphPage() {
         className="graph-sidebar"
         style={{
           width: '280px',
+          maxWidth: '280px',
           borderLeft: '0.5px solid var(--border)',
           background: 'var(--bg-surface)',
           display: 'flex',
           flexDirection: 'column',
           flexShrink: 0,
+          overflowY: 'auto',
+          overflowX: 'hidden',
         }}
       >
         <div

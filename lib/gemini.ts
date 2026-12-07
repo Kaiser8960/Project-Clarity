@@ -3,8 +3,57 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
+// Primary model + automatic fallback models when free-tier 503/429 spikes happen
+const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+
+function isRetryableGeminiError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return (
+    msg.includes('503') ||
+    msg.includes('429') ||
+    msg.includes('Service Unavailable') ||
+    msg.includes('overloaded') ||
+    msg.includes('RESOURCE_EXHAUSTED')
+  );
+}
+
+async function generateWithFallback(
+  parts: any[],
+  generationConfig: { temperature: number; maxOutputTokens: number }
+): Promise<string> {
+  let lastError: unknown;
+
+  for (const modelName of GEMINI_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const model = genAI.getGenerativeModel({ model: modelName });
+        const result = await model.generateContent({
+          contents: [{ role: 'user', parts }],
+          generationConfig,
+        });
+        return result.response.text();
+      } catch (err) {
+        lastError = err;
+        console.warn(`[Gemini] ${modelName} attempt ${attempt + 1} failed:`, (err as Error)?.message);
+        if (!isRetryableGeminiError(err)) {
+          // Non-capacity error on a fallback model: try next model if 404/unsupported, else rethrow
+          const msg = err instanceof Error ? err.message : '';
+          if (msg.includes('404') || msg.includes('not found')) {
+            break;
+          }
+          throw err;
+        }
+        // Brief backoff before retrying or moving to fallback model
+        await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+      }
+    }
+  }
+
+  throw lastError;
+}
+
 const systemPrompt = `
-You are a legal contract risk analysis engine. 
+You are a legal contract risk analysis engine.
 Analyze the provided contract text and identify risky clauses.
 
 Return ONLY a valid JSON array of objects. No markdown, no preamble.
@@ -18,31 +67,40 @@ Each item in the array must have:
   "explanation": "plain English explanation of why this is risky (2-3 sentences)"
 }
 
-Only flag genuine legal risks. Do not flag standard boilerplate clauses.
+Flag genuine legal risks across high, medium, and low severities where present.
 `;
 
 const crossDocInstruction = `
-Also check for discrepancies between the contract and the linked documents.
-For each discrepancy found, add an additional item to the array with:
+CRITICAL — CROSS-DOCUMENT CONFLICT CHECK:
+Compare every factual claim in the contract against the linked supporting document(s) (both text and any attached document images).
+Carefully check for discrepancies in:
+- Names, middle initials, or party identities
+- Government ID / Driver's License numbers, restriction codes, or expiration dates
+- Dates of birth or residential/business addresses
+- Monetary amounts, pricing, repair obligations, or term dates
+
+For EVERY discrepancy found, you MUST add an item to the JSON array with:
 {
-  "clause_text": "the contract clause that conflicts",
-  "clause_reference": "section if present",
+  "clause_text": "exact quote of the conflicting contract clause",
+  "clause_reference": "section number if present",
   "risk_type": "cross-document-conflict",
-  "severity": "high | medium | low",
-  "explanation": "Describe the conflict clearly. Cite which document and which section it conflicts with.",
-  "conflicting_document": "name of the document",
-  "conflicting_reference": "section in the document if identifiable"
+  "severity": "high",
+  "explanation": "Clearly state what the contract says versus what the linked document actually shows.",
+  "conflicting_document": "EXACT filename of the linked document as given in brackets",
+  "conflicting_reference": "field or section in the linked document"
 }
 `;
 
-interface LinkedDocumentText {
+export interface LinkedDocumentInput {
   name: string;
   text: string;
+  imageBase64?: string;
+  mimeType?: string;
 }
 
 export async function analyzeContract(
   contractText: string,
-  linkedDocuments: LinkedDocumentText[] = []
+  linkedDocuments: LinkedDocumentInput[] = []
 ): Promise<RiskResult[]> {
   const userPrompt = `
 CONTRACT TEXT:
@@ -51,8 +109,17 @@ ${contractText}
 ${
   linkedDocuments.length > 0
     ? `
-LINKED SUPPORTING DOCUMENTS (check for cross-document discrepancies):
-${linkedDocuments.map((d, i) => `[Document ${i + 1}: ${d.name}]\n${d.text}`).join('\n\n')}
+LINKED SUPPORTING DOCUMENTS (compare carefully against the contract for cross-document conflicts):
+${linkedDocuments
+  .map(
+    (d, i) =>
+      `[Document ${i + 1}: ${d.name}]\n${
+        d.text?.trim()
+          ? d.text
+          : '(See attached image of this document below to read all fields directly.)'
+      }`
+  )
+  .join('\n\n')}
 
 ${crossDocInstruction}
 `
@@ -60,37 +127,40 @@ ${crossDocInstruction}
 }
 `;
 
+  // Build multimodal parts: text prompt + any linked image documents so Gemini Vision reads IDs/scans directly
+  const parts: any[] = [{ text: systemPrompt + '\n\n' + userPrompt }];
+  for (const doc of linkedDocuments) {
+    if (doc.imageBase64 && doc.mimeType) {
+      parts.push({ text: `Attached image for linked document "${doc.name}":` });
+      parts.push({
+        inlineData: {
+          mimeType: doc.mimeType,
+          data: doc.imageBase64,
+        },
+      });
+    }
+  }
+
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
-    
-    const result = await model.generateContent({
-      contents: [{ role: 'user', parts: [{ text: systemPrompt + '\n\n' + userPrompt }] }],
-      generationConfig: {
-        temperature: 0.1,
-        maxOutputTokens: 8192,
-      }
+    const rawText = await generateWithFallback(parts, {
+      temperature: 0.1,
+      maxOutputTokens: 8192,
     });
 
-    const rawText = result.response.text();
-    
     if (!rawText) {
       console.error('No text in Gemini response');
       return [];
     }
 
     try {
-      // First attempt: clean standard JSON parse
       const cleaned = rawText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
       const risks: RiskResult[] = JSON.parse(cleaned);
       return risks;
     } catch (parseErr) {
       console.error('Standard JSON Parse failed due to AI truncation. Attempting fault-tolerant recovery...');
-      
-      // Second attempt: highly robust fault-tolerant regex parsing
-      // We extract anything that remotely looks like `{ "clause_text": ... }`
+
       const risks: RiskResult[] = [];
       const regex = /\{[^{}]*?"clause_text"[^{}]*?"risk_type"[^{}]*?\}/g;
-      
       const matches = rawText.match(regex);
       if (matches) {
         for (const match of matches) {
@@ -99,32 +169,33 @@ ${crossDocInstruction}
             if (risk.clause_text && risk.risk_type) {
               risks.push(risk as RiskResult);
             }
-          } catch (e) {
-            // Ignore badly formatted partial matches
+          } catch {
+            // Ignore partial matches
           }
         }
       }
-      
+
       console.log(`Recovered ${risks.length} risks from truncated JSON mode.`);
       if (risks.length > 0) return risks;
-      
+
       const lowerText = rawText.toLowerCase();
       if (lowerText.includes('no risk') || lowerText.includes('0 risk')) {
         return [];
       }
-      
+
       throw parseErr;
     }
   } catch (err: any) {
     console.error('Failed to analyze contract with Gemini:', err);
-    if (err.message && (err.message.includes('503') || err.message.includes('Service Unavailable'))) {
-      throw new Error('Google Gemini API is currently unavailable (503). Please try again in a few moments.');
+    if (isRetryableGeminiError(err)) {
+      throw new Error('Google Gemini API is temporarily overloaded (503). All fallback models were tried — please retry in a moment.');
     }
     throw err;
   }
 }
+
 /**
- * Scans OCR'd document text for an expiration or validity date.
+ * Scans OCR'd document text (and optional image) for an expiration or validity date.
  * Returns the date in YYYY-MM-DD format, or null if none is found.
  */
 export async function extractExpiryDate(
@@ -133,10 +204,8 @@ export async function extractExpiryDate(
   mimeType?: string
 ): Promise<string | null> {
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
-
     const prompt = `You are a document data extraction assistant.
-Read the following text extracted from a scanned document (e.g. an ID, license, permit, or certificate).
+Read the following text extracted from a scanned document (e.g. an ID, license, permit, or contract).
 If an image is attached, rely heavily on the image to find the expiration date.
 
 Your only task: find the expiration date, validity date, or "valid until" date if one exists.
@@ -160,22 +229,18 @@ ${text}`;
       });
     }
 
-    const result = await model.generateContent({
-      contents: [{ role: 'user', parts }],
-      generationConfig: { temperature: 0, maxOutputTokens: 256 },
-    });
+    const raw = (
+      await generateWithFallback(parts, { temperature: 0, maxOutputTokens: 256 })
+    ).trim();
 
-    const raw = result.response.text().trim();
     console.log('[extractExpiryDate] Raw Gemini response:', JSON.stringify(raw));
 
     if (!raw || raw.toLowerCase() === 'null') return null;
 
-    // Validate the returned value looks like a date anywhere in the string
     const dateRegex = /\d{4}-\d{2}-\d{2}/;
     const match = raw.match(dateRegex);
     if (match) return match[0];
 
-    // Attempt loose parse as fallback
     const parsed = new Date(raw);
     if (!isNaN(parsed.getTime())) {
       return parsed.toISOString().split('T')[0];

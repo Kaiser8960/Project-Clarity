@@ -32,10 +32,11 @@ export default function NodeDetailPanel({ node, onClose }: NodeDetailPanelProps)
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'flex-start',
+          gap: '8px',
           marginBottom: '16px',
         }}
       >
-        <div>
+        <div style={{ minWidth: 0, flex: 1 }}>
           <span
             style={{
               display: 'inline-block',
@@ -53,14 +54,23 @@ export default function NodeDetailPanel({ node, onClose }: NodeDetailPanelProps)
           >
             {node.type}
           </span>
-          <h3 style={{ fontSize: '16px', fontWeight: 600, margin: 0 }}>
+          <h3
+            style={{
+              fontSize: '15px',
+              fontWeight: 600,
+              margin: 0,
+              overflowWrap: 'anywhere',
+              wordBreak: 'break-word',
+              lineHeight: 1.35,
+            }}
+          >
             {node.label}
           </h3>
         </div>
         <button
           className="btn-ghost"
           onClick={onClose}
-          style={{ fontSize: '16px', padding: '4px 8px' }}
+          style={{ fontSize: '16px', padding: '4px 8px', flexShrink: 0 }}
         >
           ✕
         </button>
