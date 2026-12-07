@@ -3,6 +3,7 @@
 import { RiskResult, Document, PipelineState } from '@/types';
 import RiskHighlight from './RiskHighlight';
 import RiskPanel from './RiskPanel';
+import RiskDetailModal from './RiskDetailModal';
 import PipelineBar from './PipelineBar';
 import LinkedDocsSidebar from './LinkedDocsSidebar';
 import { useState } from 'react';
@@ -42,6 +43,7 @@ export default function ContractViewer({
   canAnalyze = true,
 }: ContractViewerProps) {
   const [selectedRiskIndex, setSelectedRiskIndex] = useState<number | null>(null);
+  const [inspectedRiskIndex, setInspectedRiskIndex] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<'text' | 'risks' | 'docs'>('text');
 
   // When a clause is tapped on mobile, switch to Risks tab
@@ -281,6 +283,7 @@ export default function ContractViewer({
               risks={risks}
               selectedRiskIndex={selectedRiskIndex}
               onRiskClick={setSelectedRiskIndex}
+              onRiskInspect={setInspectedRiskIndex}
               analyzing={analyzing}
             />
           </div>
@@ -352,6 +355,8 @@ export default function ContractViewer({
                   risks={risks}
                   selectedRiskIndex={selectedRiskIndex}
                   onRiskClick={setSelectedRiskIndex}
+                  onRiskInspect={setInspectedRiskIndex}
+                  analyzing={analyzing}
                 />
               )}
 
@@ -386,6 +391,16 @@ export default function ContractViewer({
 
         {retentionBanner}
       </div>
+
+      <RiskDetailModal
+        risks={risks}
+        activeIndex={inspectedRiskIndex}
+        onClose={() => setInspectedRiskIndex(null)}
+        onNavigate={(nextIndex) => {
+          setInspectedRiskIndex(nextIndex);
+          setSelectedRiskIndex(nextIndex);
+        }}
+      />
     </>
   );
 }

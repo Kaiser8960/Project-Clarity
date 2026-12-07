@@ -64,7 +64,7 @@ Each item in the array must have:
   "clause_reference": "section number if present, else null",
   "risk_type": "one of: auto-renewal | ip-ownership | liability-cap | unilateral-change | asymmetric-termination | confidentiality | data-privacy | other",
   "severity": "high | medium | low",
-  "explanation": "plain English explanation of why this is risky (2-3 sentences)"
+  "explanation": "plain English explanation of why this is risky (2-3 sentences), followed by a concise 1-sentence practical suggestion on what to negotiate or verify."
 }
 
 Flag genuine legal risks across high, medium, and low severities where present.

@@ -3,13 +3,14 @@
 import { RiskResult } from '@/types';
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, ArrowUpRight } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 interface RiskPanelProps {
   risks: RiskResult[];
   selectedRiskIndex: number | null;
   onRiskClick: (index: number) => void;
+  onRiskInspect?: (index: number) => void;
   analyzing?: boolean;
 }
 
@@ -19,6 +20,7 @@ export default function RiskPanel({
   risks,
   selectedRiskIndex,
   onRiskClick,
+  onRiskInspect,
   analyzing = false,
 }: RiskPanelProps) {
   const itemRefs = useRef<Record<number, HTMLDivElement | null>>({});
@@ -121,7 +123,14 @@ export default function RiskPanel({
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, delay: Math.min(index * 0.035, 0.25), ease: [0.16, 1, 0.3, 1] }}
-        onClick={() => onRiskClick(globalIndex)}
+        onClick={() => {
+          if (isActive && onRiskInspect) {
+            onRiskInspect(globalIndex);
+          } else {
+            onRiskClick(globalIndex);
+          }
+        }}
+        title={isActive ? 'Click again for in-depth breakdown' : 'Click to locate in contract'}
         style={{
           padding: '12px 16px',
           borderBottom: '0.5px solid var(--border)',
@@ -143,24 +152,50 @@ export default function RiskPanel({
           style={{
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '8px',
             marginBottom: '6px',
           }}
         >
-          <span className={`severity-badge ${getSeverityBadgeClass(risk)}`}>
-            {risk.risk_type === 'cross-document-conflict'
-              ? 'CROSS-DOC'
-              : risk.severity.toUpperCase()}
-          </span>
-          <span
-            style={{
-              fontSize: '11px',
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--text-muted)',
-            }}
-          >
-            {risk.clause_reference || risk.risk_type}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+            <span className={`severity-badge ${getSeverityBadgeClass(risk)}`}>
+              {risk.risk_type === 'cross-document-conflict'
+                ? 'CROSS-DOC'
+                : risk.severity.toUpperCase()}
+            </span>
+            <span
+              style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: 'var(--text-muted)',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {risk.clause_reference || risk.risk_type}
+            </span>
+          </div>
+          {isActive && onRiskInspect && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRiskInspect(globalIndex);
+              }}
+              className="btn-ghost"
+              style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                padding: '2px 6px',
+                gap: '3px',
+                color: 'var(--accent)',
+                flexShrink: 0,
+              }}
+            >
+              Details <ArrowUpRight size={11} />
+            </button>
+          )}
         </div>
         <p
           style={{

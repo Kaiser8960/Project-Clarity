@@ -74,12 +74,10 @@ export default function ContractDetailPage({
       );
     }
 
-    // Fetch risks
-    const { data: clauseData } = await supabase
-      .from('contract_clauses')
-      .select('*')
-      .eq('contract_id', id)
-      .order('created_at', { ascending: true });
+    // Fetch risks via server API (also self-heals legacy clauses missing org_id for staff)
+    const risksRes = await fetch(`/api/contracts/${id}/risks`);
+    const risksJson = risksRes.ok ? await risksRes.json() : { clauses: [] };
+    const clauseData = risksJson.clauses as any[] | undefined;
 
     if (clauseData && clauseData.length > 0) {
       setRisks(
