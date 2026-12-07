@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" width="180" height="48" fill="none">
+  <g transform="translate(6, 6)">
+    <path d="M26.5 11.2C24.4 8.3 21 6.5 17.2 6.5C10.9 6.5 5.8 11.6 5.8 18C5.8 24.4 10.9 29.5 17.2 29.5C21 29.5 24.4 27.7 26.5 24.8" stroke="#141414" stroke-width="2.75" stroke-linecap="round"/>
+    <path d="M18.2 12.2L24 18L18.2 23.8L12.4 18L18.2 12.2Z" fill="rgba(217, 119, 6, 0.16)" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="18.2" cy="18" r="2.1" fill="#D97706"/>
+  </g>
+  <text x="50" y="33" fill="#141414" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700" letter-spacing="-0.5">Clarity</text>
+</svg>

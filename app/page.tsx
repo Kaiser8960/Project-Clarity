@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { Shield, GitBranch, ScanText, Clock, ArrowRight } from 'lucide-react';
 import { motion, MotionConfig } from 'framer-motion';
 import InteractiveDemo from '@/components/landing/InteractiveDemo';
+import ClarityLogo from '@/components/ui/ClarityLogo';
 
 const features = [
   {
@@ -83,17 +84,7 @@ export default function Home() {
             WebkitBackdropFilter: 'blur(12px)',
           }}
         >
-          <span
-            style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: '20px',
-              fontWeight: 700,
-              color: '#FFFFFF',
-              letterSpacing: '-0.3px',
-            }}
-          >
-            Clarity
-          </span>
+          <ClarityLogo variant="dark" size={24} wordmarkSize={20} />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <button
@@ -371,16 +362,7 @@ export default function Home() {
             gap: '12px',
           }}
         >
-          <span
-            style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: '15px',
-              color: 'var(--accent)',
-              fontWeight: 600,
-            }}
-          >
-            Clarity
-          </span>
+          <ClarityLogo variant="light" size={20} wordmarkSize={16} />
           <span style={{ fontSize: '12px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
             Built with Next.js &amp; Google Gemini
           </span>

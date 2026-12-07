@@ -1,5 +1,7 @@
 'use client';
 
+import ClarityLogo from '@/components/ui/ClarityLogo';
+
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
@@ -34,17 +36,9 @@ export default function ForgotPasswordPage() {
     <div className="animate-fade-in">
       {/* Logo */}
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-        <h1
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '32px',
-            color: 'var(--accent)',
-            margin: 0,
-            letterSpacing: '-0.5px',
-          }}
-        >
-          Clarity
-        </h1>
+        <div style={{ display: 'inline-flex', justifyContent: 'center' }}>
+          <ClarityLogo variant="light" size={32} wordmarkSize={30} />
+        </div>
         <p
           style={{
             color: 'var(--text-secondary)',

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { FileText, FolderOpen, Network, LogOut, ShieldCheck } from 'lucide-react';
 import { motion, MotionConfig } from 'framer-motion';
 import { MembershipProvider, useMembership } from '@/components/providers/MembershipProvider';
+import ClarityLogo from '@/components/ui/ClarityLogo';
 
 const mainNavItems = [
   { href: '/contracts', label: 'Contracts', icon: <FileText size={16} /> },
@@ -44,11 +45,9 @@ function AppShell({ children }: { children: React.ReactNode }) {
         }}
       >
         {/* Logo */}
-        <div style={{ padding: '20px 20px 16px', borderBottom: '0.5px solid var(--sidebar-border)' }}>
-          <Link href="/contracts" style={{ textDecoration: 'none' }}>
-            <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', color: 'var(--sidebar-logo-accent)', margin: 0, letterSpacing: '-0.5px' }}>
-              Clarity
-            </h1>
+        <div style={{ padding: '18px 18px 16px', borderBottom: '0.5px solid var(--sidebar-border)' }}>
+          <Link href="/contracts" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+            <ClarityLogo variant="dark" size={26} wordmarkSize={22} />
           </Link>
         </div>
 
