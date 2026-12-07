@@ -127,6 +127,18 @@ export default function Home() {
     });
   }, [router, supabase]);
 
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    e.preventDefault();
+    if (targetId === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   if (!ready) {
     return <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }} />;
   }
@@ -163,6 +175,7 @@ export default function Home() {
         >
           <a
             href="#"
+            onClick={(e) => scrollToSection(e, 'top')}
             style={{
               textDecoration: 'none',
               display: 'inline-flex',
@@ -175,13 +188,14 @@ export default function Home() {
 
           <div className="landing-nav-links" style={{ justifySelf: 'center' }}>
             {[
-              { href: '#about', label: 'About' },
-              { href: '#how-it-works', label: 'How It Works' },
-              { href: '#features', label: 'Features' },
+              { id: 'about', label: 'About' },
+              { id: 'how-it-works', label: 'How It Works' },
+              { id: 'features', label: 'Features' },
             ].map((link) => (
               <a
-                key={link.href}
-                href={link.href}
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={(e) => scrollToSection(e, link.id)}
                 className="btn-sidebar-ghost"
                 style={{ fontSize: '14px', padding: '8px 14px', textDecoration: 'none' }}
               >
@@ -334,6 +348,7 @@ export default function Home() {
         <section
           id="about"
           style={{
+            scrollMarginTop: '66px',
             padding: '104px clamp(20px, 5vw, 64px)',
             background: 'var(--bg-surface)',
             borderTop: '0.5px solid var(--border)',
@@ -431,6 +446,7 @@ export default function Home() {
         <section
           id="how-it-works"
           style={{
+            scrollMarginTop: '66px',
             padding: '96px clamp(20px, 5vw, 64px)',
             maxWidth: '1200px',
             margin: '0 auto',
@@ -524,6 +540,7 @@ export default function Home() {
         <section
           id="features"
           style={{
+            scrollMarginTop: '66px',
             padding: '84px clamp(20px, 5vw, 64px) 92px',
             maxWidth: '1200px',
             margin: '0 auto',
