@@ -1,4 +1,5 @@
 import Tesseract from 'tesseract.js';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 /**
  * Extract text from an image file (PNG, JPG) using Tesseract.js OCR.
@@ -9,9 +10,36 @@ export async function ocrFromImage(imagePath: string): Promise<string> {
 }
 
 /**
+ * Serverless-safe OCR fallback for scanned PDFs using Gemini 2.5 Flash multimodal PDF input.
+ * Works on Vercel Serverless Functions without GraphicsMagick / Ghostscript binaries.
+ */
+async function extractScannedPdfWithGemini(fileBuffer: Buffer): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY not configured');
+  }
+
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+
+  const result = await model.generateContent([
+    {
+      inlineData: {
+        mimeType: 'application/pdf',
+        data: fileBuffer.toString('base64'),
+      },
+    },
+    'Extract and transcribe all readable text from this PDF document verbatim, preserving headings, section numbers, and paragraph breaks. Output plain text only with no commentary.',
+  ]);
+
+  return result.response.text().trim();
+}
+
+/**
  * Extract text from a PDF file.
- * For digital PDFs, extracts text directly using pdf-parse.
- * For scanned PDFs, uses pdf2pic + Tesseract.js OCR.
+ * 1. For digital PDFs, extracts text directly using pdf-parse.
+ * 2. For scanned PDFs, tries Gemini multimodal PDF OCR (Vercel-compatible),
+ *    then falls back to local pdf2pic + Tesseract.js if needed.
  */
 export async function extractTextFromPdf(
   fileBuffer: Buffer,
@@ -31,7 +59,17 @@ export async function extractTextFromPdf(
     }
   }
 
-  // Fallback: OCR via pdf2pic + Tesseract
+  // Fallback 1: Serverless-compatible Gemini multimodal PDF OCR
+  try {
+    const geminiText = await extractScannedPdfWithGemini(fileBuffer);
+    if (geminiText.length > 20) {
+      return { text: geminiText, method: 'ocr' };
+    }
+  } catch (err) {
+    console.warn('Gemini PDF OCR failed, trying local pdf2pic + Tesseract:', err);
+  }
+
+  // Fallback 2: Local OCR via pdf2pic + Tesseract.js
   try {
     const { fromBuffer } = await import('pdf2pic');
     const converter = fromBuffer(fileBuffer, {
@@ -43,7 +81,6 @@ export async function extractTextFromPdf(
       height: 2339,
     });
 
-    // Convert all pages (try up to 50 pages)
     const pages = await converter.bulk(-1, { responseType: 'base64' });
 
     const texts: string[] = [];

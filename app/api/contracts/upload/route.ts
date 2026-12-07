@@ -4,6 +4,8 @@ import { countWords, extractTextFromPdf } from '@/lib/ocr';
 import { extractExpiryDate } from '@/lib/gemini';
 import { getUserMembership, hasPermission } from '@/lib/permissions';
 
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient();

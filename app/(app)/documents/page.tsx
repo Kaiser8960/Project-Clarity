@@ -11,6 +11,7 @@ import { useMembership } from '@/components/providers/MembershipProvider';
 import { RestrictedNoticeCard } from '@/components/ui/PermissionGuard';
 import { SkeletonStatCards, SkeletonDocumentTable } from '@/components/ui/Skeleton';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Search, X } from 'lucide-react';
 
 let toastCounter = 0;
 
@@ -18,6 +19,7 @@ export default function DocumentsPage() {
   const [documents, setDocuments] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const supabase = createClient();
   const { loading: membershipLoading, can } = useMembership();
@@ -104,6 +106,10 @@ export default function DocumentsPage() {
   };
 
   const filteredDocs = documents.filter((doc) => {
+    const matchesSearch =
+      !searchQuery.trim() ||
+      doc.name.toLowerCase().includes(searchQuery.trim().toLowerCase());
+    if (!matchesSearch) return false;
     switch (activeTab) {
       case 'ocr':
         return doc.ocr_status === 'pending' || doc.ocr_status === 'processing' || doc.ocr_status === 'failed';
@@ -198,35 +204,83 @@ export default function DocumentsPage() {
         </div>
       )}
 
-      {/* Tab filters */}
-      <div className="filter-pill-row" style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
+      {/* Tab filters + Search */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px',
+          marginBottom: '20px',
+        }}
+      >
+        <div className="filter-pill-row" style={{ display: 'flex', gap: '8px' }}>
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                className={`filter-pill ${isActive ? 'active' : ''}`}
+                onClick={() => setActiveTab(tab.id)}
+                style={{ position: 'relative', background: isActive ? 'transparent' : undefined }}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="documents-active-tab"
+                    transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: '99px',
+                      background: 'var(--accent-glow)',
+                      border: '0.5px solid rgba(26, 26, 26, 0.16)',
+                      zIndex: 0,
+                    }}
+                  />
+                )}
+                <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ position: 'relative', flex: '1 1 200px', maxWidth: '280px' }}>
+          <Search
+            size={14}
+            color="var(--text-muted)"
+            style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+          />
+          <input
+            type="text"
+            className="input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search documents..."
+            style={{ paddingLeft: '34px', paddingRight: searchQuery ? '32px' : '12px', paddingTop: '7px', paddingBottom: '7px', fontSize: '13px', background: 'var(--bg-card)' }}
+          />
+          {searchQuery && (
             <button
-              key={tab.id}
-              className={`filter-pill ${isActive ? 'active' : ''}`}
-              onClick={() => setActiveTab(tab.id)}
-              style={{ position: 'relative', background: isActive ? 'transparent' : undefined }}
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              style={{
+                position: 'absolute',
+                right: '8px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: 'var(--text-muted)',
+                display: 'flex',
+                padding: '2px',
+              }}
             >
-              {isActive && (
-                <motion.span
-                  layoutId="documents-active-tab"
-                  transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    borderRadius: '99px',
-                    background: 'var(--accent-glow)',
-                    border: '0.5px solid rgba(26, 26, 26, 0.16)',
-                    zIndex: 0,
-                  }}
-                />
-              )}
-              <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
+              <X size={13} />
             </button>
-          );
-        })}
+          )}
+        </div>
       </div>
 
       {/* Table */}

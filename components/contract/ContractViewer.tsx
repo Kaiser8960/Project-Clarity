@@ -6,7 +6,8 @@ import RiskPanel from './RiskPanel';
 import PipelineBar from './PipelineBar';
 import LinkedDocsSidebar from './LinkedDocsSidebar';
 import { useState } from 'react';
-import { RefreshCw, Search, CalendarDays, Lock } from 'lucide-react';
+import Link from 'next/link';
+import { RefreshCw, Search, CalendarDays, Lock, ArrowLeft, Download } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface ContractViewerProps {
@@ -19,7 +20,9 @@ interface ContractViewerProps {
   expiryDate: string | null;
   onAnalyze: () => void;
   onLinkDocument: (documentId: string) => void;
+  onExport?: () => void;
   analyzing: boolean;
+  exporting?: boolean;
   canAnalyze?: boolean;
 }
 
@@ -33,7 +36,9 @@ export default function ContractViewer({
   expiryDate,
   onAnalyze,
   onLinkDocument,
+  onExport,
   analyzing,
+  exporting = false,
   canAnalyze = true,
 }: ContractViewerProps) {
   const [selectedRiskIndex, setSelectedRiskIndex] = useState<number | null>(null);
@@ -59,20 +64,44 @@ export default function ContractViewer({
         flexShrink: 0,
       }}
     >
-      <h2
-        style={{
-          fontSize: '15px',
-          fontWeight: 500,
-          margin: 0,
-          color: 'var(--text-primary)',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          maxWidth: '60%',
-        }}
-      >
-        {contractName}
-      </h2>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1, marginRight: '12px' }}>
+        <Link
+          href="/contracts"
+          className="btn-ghost"
+          title="Back to Contracts"
+          style={{ padding: '5px 8px', fontSize: '12px', gap: '4px', textDecoration: 'none', flexShrink: 0 }}
+        >
+          <ArrowLeft size={14} />
+        </Link>
+        <h2
+          style={{
+            fontSize: '15px',
+            fontWeight: 500,
+            margin: 0,
+            color: 'var(--text-primary)',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {contractName}
+        </h2>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+        {risks.length > 0 && !analyzing && onExport && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onExport}
+            disabled={exporting}
+            title="Download plain-text risk summary report"
+            style={{ fontSize: '12px', padding: '6px 12px', gap: '6px' }}
+          >
+            <Download size={13} />
+            {exporting ? 'Exporting...' : 'Export'}
+          </button>
+        )}
 
       {!canAnalyze ? (
         <button
@@ -126,6 +155,7 @@ export default function ContractViewer({
           )}
         </button>
       )}
+      </div>
     </div>
   );
 
@@ -251,6 +281,7 @@ export default function ContractViewer({
               risks={risks}
               selectedRiskIndex={selectedRiskIndex}
               onRiskClick={setSelectedRiskIndex}
+              analyzing={analyzing}
             />
           </div>
           {retentionBanner}

@@ -15,6 +15,7 @@ export type Permission =
 
 export interface UserMembership {
   userId: string;
+  email?: string;
   orgId: string;
   orgName: string;
   joinCode: string;

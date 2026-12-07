@@ -1,21 +1,28 @@
 'use client';
 
 import { RiskResult } from '@/types';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Sparkles } from 'lucide-react';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface RiskPanelProps {
   risks: RiskResult[];
   selectedRiskIndex: number | null;
   onRiskClick: (index: number) => void;
+  analyzing?: boolean;
 }
+
+type SeverityFilter = 'all' | 'high' | 'medium' | 'low' | 'crossdoc';
 
 export default function RiskPanel({
   risks,
   selectedRiskIndex,
   onRiskClick,
+  analyzing = false,
 }: RiskPanelProps) {
   const itemRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const [filter, setFilter] = useState<SeverityFilter>('all');
 
   useEffect(() => {
     if (selectedRiskIndex !== null && itemRefs.current[selectedRiskIndex]) {
@@ -26,10 +33,70 @@ export default function RiskPanel({
     }
   }, [selectedRiskIndex]);
 
-  const contractRisks = risks.filter(
+  // Reset filter when a fresh analysis finishes
+  useEffect(() => {
+    if (analyzing) setFilter('all');
+  }, [analyzing]);
+
+  if (analyzing) {
+    return (
+      <div style={{ padding: '18px 16px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 12px',
+            borderRadius: '8px',
+            background: 'var(--bg-card)',
+            border: '0.5px solid var(--border)',
+            marginBottom: '18px',
+            fontSize: '12px',
+            color: 'var(--text-secondary)',
+            lineHeight: 1.45,
+          }}
+        >
+          <Sparkles size={14} color="var(--accent)" style={{ flexShrink: 0 }} />
+          <span>Reviewing clauses for liability traps, renewals, and cross-document conflicts…</span>
+        </div>
+        <div style={{ display: 'grid', gap: '16px' }}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              style={{
+                paddingBottom: '16px',
+                borderBottom: i === 3 ? 'none' : '0.5px solid var(--border)',
+              }}
+            >
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                <Skeleton width={56} height={18} radius={4} />
+                <Skeleton width={96} height={14} />
+              </div>
+              <Skeleton width="100%" height={12} style={{ marginBottom: '6px' }} />
+              <Skeleton width="82%" height={12} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const highCount = risks.filter((r) => r.risk_type !== 'cross-document-conflict' && r.severity === 'high').length;
+  const mediumCount = risks.filter((r) => r.risk_type !== 'cross-document-conflict' && r.severity === 'medium').length;
+  const lowCount = risks.filter((r) => r.risk_type !== 'cross-document-conflict' && r.severity === 'low').length;
+  const crossDocCount = risks.filter((r) => r.risk_type === 'cross-document-conflict').length;
+
+  const matchesFilter = (risk: RiskResult) => {
+    if (filter === 'all') return true;
+    if (filter === 'crossdoc') return risk.risk_type === 'cross-document-conflict';
+    return risk.risk_type !== 'cross-document-conflict' && risk.severity === filter;
+  };
+
+  const visibleRisks = risks.filter(matchesFilter);
+  const contractRisks = visibleRisks.filter(
     (r) => r.risk_type !== 'cross-document-conflict'
   );
-  const crossDocConflicts = risks.filter(
+  const crossDocConflicts = visibleRisks.filter(
     (r) => r.risk_type === 'cross-document-conflict'
   );
 
@@ -121,8 +188,61 @@ export default function RiskPanel({
     );
   };
 
+  const filterChips: { id: SeverityFilter; label: string; count: number; dot?: string }[] = [
+    { id: 'all', label: 'All', count: risks.length },
+    ...(highCount > 0 ? [{ id: 'high' as const, label: 'High', count: highCount, dot: 'var(--risk-high)' }] : []),
+    ...(mediumCount > 0 ? [{ id: 'medium' as const, label: 'Med', count: mediumCount, dot: 'var(--risk-medium)' }] : []),
+    ...(lowCount > 0 ? [{ id: 'low' as const, label: 'Low', count: lowCount, dot: 'var(--risk-low)' }] : []),
+    ...(crossDocCount > 0 ? [{ id: 'crossdoc' as const, label: 'Conflict', count: crossDocCount, dot: 'var(--risk-crossdoc)' }] : []),
+  ];
+
   return (
     <div>
+      {/* Compact severity breakdown & filter chips */}
+      {risks.length > 0 && (
+        <div
+          style={{
+            padding: '10px 14px',
+            borderBottom: '0.5px solid var(--border)',
+            background: 'var(--bg-card)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '6px',
+          }}
+        >
+          {filterChips.map((chip) => {
+            const active = filter === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => setFilter(chip.id)}
+                className={`filter-pill ${active ? 'active' : ''}`}
+                style={{
+                  fontSize: '11px',
+                  fontFamily: 'var(--font-mono)',
+                  padding: '3px 9px',
+                  gap: '5px',
+                }}
+              >
+                {chip.dot && (
+                  <span
+                    style={{
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '50%',
+                      background: chip.dot,
+                      display: 'inline-block',
+                    }}
+                  />
+                )}
+                {chip.label} ({chip.count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Contract risks */}
       {contractRisks.length > 0 && (
         <div>
@@ -155,7 +275,7 @@ export default function RiskPanel({
               textTransform: 'uppercase',
               letterSpacing: '0.5px',
               borderBottom: '0.5px solid var(--border)',
-              background: 'rgba(83,74,183,0.05)',
+              background: 'rgba(124, 58, 237, 0.05)',
             }}
           >
             Cross-Document Conflicts ({crossDocConflicts.length})

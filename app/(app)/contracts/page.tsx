@@ -6,7 +6,7 @@ import { Contract } from '@/types';
 import { getRetentionStatus } from '@/lib/retention';
 import RetentionPill from '@/components/dms/RetentionPill';
 import Link from 'next/link';
-import { FileText, Trash2, Lock, Eye } from 'lucide-react';
+import { FileText, Trash2, Lock, Eye, Search, X } from 'lucide-react';
 import Toast, { ToastMessage } from '@/components/ui/Toast';
 import { useMembership } from '@/components/providers/MembershipProvider';
 import { SkeletonStatCards, SkeletonContractList } from '@/components/ui/Skeleton';
@@ -20,6 +20,8 @@ export default function ContractsPage() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'analyzed' | 'pending' | 'expiring'>('all');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const supabase = createClient();
   const { membership, loading: membershipLoading, can, isAdmin } = useMembership();
@@ -120,6 +122,23 @@ export default function ContractsPage() {
   };
 
   const isLoading = loading || membershipLoading;
+
+  const filteredContracts = contracts.filter((c) => {
+    const matchesSearch =
+      !searchQuery.trim() ||
+      c.name.toLowerCase().includes(searchQuery.trim().toLowerCase());
+    if (!matchesSearch) return false;
+    switch (statusFilter) {
+      case 'analyzed':
+        return analyzedIds.has(c.id);
+      case 'pending':
+        return !analyzedIds.has(c.id);
+      case 'expiring':
+        return getRetentionStatus(c.expiry_date) === 'expiring';
+      default:
+        return true;
+    }
+  });
 
   return (
     <div className="page-wrapper animate-page-enter" style={{ padding: '32px 40px' }}>
@@ -282,6 +301,76 @@ export default function ContractsPage() {
         </div>
       )}
 
+      {/* Search & Quick Filters */}
+      {!isLoading && contracts.length > 0 && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            marginBottom: '18px',
+          }}
+        >
+          <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: '340px' }}>
+            <Search
+              size={14}
+              color="var(--text-muted)"
+              style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+            />
+            <input
+              type="text"
+              className="input"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search contracts..."
+              style={{ paddingLeft: '34px', paddingRight: searchQuery ? '32px' : '12px', paddingTop: '7px', paddingBottom: '7px', fontSize: '13px', background: 'var(--bg-card)' }}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                style={{
+                  position: 'absolute',
+                  right: '8px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--text-muted)',
+                  display: 'flex',
+                  padding: '2px',
+                }}
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          <div className="filter-pill-row" style={{ display: 'flex', gap: '6px' }}>
+            {[
+              { id: 'all' as const, label: 'All' },
+              { id: 'analyzed' as const, label: 'Analyzed' },
+              { id: 'pending' as const, label: 'Needs Analysis' },
+              { id: 'expiring' as const, label: 'Expiring' },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                className={`filter-pill ${statusFilter === pill.id ? 'active' : ''}`}
+                onClick={() => setStatusFilter(pill.id)}
+                style={{ fontSize: '12px', padding: '5px 12px' }}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Contract list */}
       {isLoading ? (
         <SkeletonContractList rows={5} />
@@ -306,10 +395,22 @@ export default function ContractsPage() {
               : 'Contact your organization admin to request upload or view-all permissions'}
           </p>
         </div>
+      ) : filteredContracts.length === 0 ? (
+        <div
+          className="animate-fade-in"
+          style={{
+            textAlign: 'center',
+            padding: '56px 20px',
+            color: 'var(--text-muted)',
+            fontSize: '14px',
+          }}
+        >
+          No contracts match your current search or filter.
+        </div>
       ) : (
         <div style={{ display: 'grid', gap: '12px' }}>
           <AnimatePresence initial={false}>
-          {contracts.map((contract, i) => (
+          {filteredContracts.map((contract, i) => (
             <motion.div
               key={contract.id}
               layout

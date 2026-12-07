@@ -105,45 +105,63 @@ function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        {/* Role & Sign out */}
+        {/* Role, User Email & Sign out */}
         <div style={{ padding: '12px 8px', borderTop: '0.5px solid var(--sidebar-border)' }}>
           {membership && (
-            <div
-              style={{
-                padding: '6px 12px 10px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '6px',
-              }}
-            >
-              <span
+            <div style={{ padding: '4px 12px 10px' }}>
+              <div
                 style={{
-                  fontSize: '11px',
-                  color: 'var(--sidebar-text-muted)',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-                title={membership.orgName}
-              >
-                {membership.orgName}
-              </span>
-              <span
-                style={{
-                  fontSize: '10px',
-                  fontFamily: 'var(--font-mono)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.4px',
-                  padding: '2px 6px',
-                  borderRadius: '4px',
-                  background: 'rgba(255,255,255,0.07)',
-                  color: isAdmin ? '#FFFFFF' : 'var(--sidebar-text)',
-                  flexShrink: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '6px',
+                  marginBottom: membership.email ? '3px' : 0,
                 }}
               >
-                {membership.role}
-              </span>
+                <span
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    color: 'var(--sidebar-text)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                  title={membership.orgName}
+                >
+                  {membership.orgName}
+                </span>
+                <span
+                  style={{
+                    fontSize: '10px',
+                    fontFamily: 'var(--font-mono)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.4px',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    background: 'rgba(255,255,255,0.08)',
+                    color: isAdmin ? '#FFFFFF' : 'var(--sidebar-text)',
+                    flexShrink: 0,
+                  }}
+                >
+                  {membership.role}
+                </span>
+              </div>
+              {membership.email && (
+                <div
+                  style={{
+                    fontSize: '11px',
+                    fontFamily: 'var(--font-mono)',
+                    color: 'var(--sidebar-text-muted)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                  title={membership.email}
+                >
+                  {membership.email}
+                </div>
+              )}
             </div>
           )}
           <button

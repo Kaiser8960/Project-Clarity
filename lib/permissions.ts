@@ -40,6 +40,7 @@ export async function getUserMembership(): Promise<UserMembership | null> {
 
   return {
     userId: user.id,
+    email: user.email ?? '',
     orgId: membership.org_id,
     orgName: org?.name ?? 'Unknown Organization',
     joinCode: org?.join_code ?? '',

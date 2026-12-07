@@ -23,6 +23,7 @@ export default function ContractDetailPage({
   const [linkedDocs, setLinkedDocs] = useState<Document[]>([]);
   const [availableDocs, setAvailableDocs] = useState<Document[]>([]);
   const [analyzing, setAnalyzing] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [pipeline, setPipeline] = useState<PipelineState[]>([
@@ -217,6 +218,37 @@ export default function ContractDetailPage({
     setAnalyzing(false);
   };
 
+  const handleExportReport = async () => {
+    if (!contract) return;
+    setExporting(true);
+    try {
+      const res = await fetch(`/api/reports/${id}/export`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ format: 'txt' }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        addToast('error', body.error || 'Failed to export report.');
+        setExporting(false);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${contract.name.replace(/\.pdf$/i, '')}-risk-report.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      addToast('success', 'Risk report exported.');
+    } catch {
+      addToast('error', 'Network error exporting report.');
+    }
+    setExporting(false);
+  };
+
   if (loading || membershipLoading) {
     return <SkeletonContractViewer />;
   }
@@ -251,7 +283,9 @@ export default function ContractDetailPage({
         expiryDate={contract.expiry_date}
         onAnalyze={handleAnalyze}
         onLinkDocument={handleLinkDocument}
+        onExport={handleExportReport}
         analyzing={analyzing}
+        exporting={exporting}
         canAnalyze={canAnalyze}
       />
       <Toast toasts={toasts} onDismiss={dismissToast} />

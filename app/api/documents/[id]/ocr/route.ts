@@ -4,6 +4,8 @@ import { extractTextFromPdf, ocrFromImage, countWords } from '@/lib/ocr';
 import { generateEmbedding, chunkText } from '@/lib/embeddings';
 import { extractExpiryDate } from '@/lib/gemini';
 
+export const maxDuration = 60;
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }

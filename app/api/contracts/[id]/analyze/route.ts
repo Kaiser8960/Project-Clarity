@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { analyzeContract } from '@/lib/gemini';
 import { getUserMembership, hasPermission } from '@/lib/permissions';
 
+export const maxDuration = 60;
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
