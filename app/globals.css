@@ -518,10 +518,57 @@ body {
   align-items: center;
 }
 
+.landing-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.landing-about-cards {
+  order: 1;
+}
+
+.landing-about-copy {
+  order: 2;
+}
+
+.landing-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
 .landing-features-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  gap: 24px;
+}
+
+.landing-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+@media (max-width: 860px) {
+  .landing-about-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .landing-about-copy {
+    order: 1;
+  }
+  .landing-about-cards {
+    order: 2;
+  }
+  .landing-three-col {
+    grid-template-columns: 1fr;
+  }
+  .landing-nav-links {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {

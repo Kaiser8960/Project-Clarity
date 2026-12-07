@@ -3,35 +3,112 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Shield, GitBranch, ScanText, Clock, ArrowRight } from 'lucide-react';
+import {
+  Shield,
+  GitBranch,
+  ScanText,
+  Clock,
+  ArrowRight,
+  UploadCloud,
+  Sparkles,
+  Users,
+  Lock,
+  CheckCircle2,
+  FileCheck2,
+} from 'lucide-react';
 import { motion, MotionConfig } from 'framer-motion';
 import InteractiveDemo from '@/components/landing/InteractiveDemo';
+import TiltCard from '@/components/landing/TiltCard';
 import ClarityLogo from '@/components/ui/ClarityLogo';
+
+const aboutPillars = [
+  {
+    value: '4 Risk Tiers',
+    label: 'High, Medium, Low & Cross-Doc',
+    detail: 'Every flagged clause is ranked by severity and explained in plain English.',
+  },
+  {
+    value: '5 Controls',
+    label: 'Granular Staff Permissions',
+    detail: 'Admins decide who can upload, view all contracts, run AI analysis, or delete records.',
+  },
+  {
+    value: 'OCR + AI',
+    label: 'Digital & Scanned PDFs',
+    detail: 'Even photographed leases and signed addenda are extracted and cross-checked.',
+  },
+];
+
+const steps = [
+  {
+    num: '01',
+    icon: UploadCloud,
+    title: 'Upload Contracts & Supporting Files',
+    description:
+      'Drop digital PDFs or scanned images into your private workspace. Clarity extracts text and detects expiry dates automatically.',
+  },
+  {
+    num: '02',
+    icon: Sparkles,
+    title: 'AI Flags Risks & Conflicts',
+    description:
+      'Google Gemini reviews every clause for auto-renewals, liability traps, and contradictions against your linked addenda.',
+  },
+  {
+    num: '03',
+    icon: FileCheck2,
+    title: 'Review, Export & Control Access',
+    description:
+      'Inspect highlighted clauses side-by-side, explore the Knowledge Graph, export risk summaries, and manage staff permissions.',
+  },
+];
 
 const features = [
   {
     icon: Shield,
-    title: 'AI Risk Analysis',
+    tag: 'AI RISK ANALYSIS',
+    title: 'Plain-English Clause Review',
     description:
-      'Upload any PDF contract and Clarity highlights risky clauses — auto-renewals, liability caps, IP traps — with plain-language explanations ranked by severity.',
+      'Upload any lease, vendor deal, or service agreement and Clarity highlights risky clauses — auto-renewals, liability caps, IP traps — ranked by severity.',
   },
   {
     icon: GitBranch,
-    title: 'Knowledge Graph',
+    tag: 'KNOWLEDGE GRAPH',
+    title: 'Visual Conflict Mapping',
     description:
-      'Visualize how your contracts, supporting documents, and flagged clauses connect. Cross-document conflicts surface directly as warning edges.',
+      'Visualize how your contracts, supporting documents, and flagged clauses connect. Cross-document conflicts surface directly as dashed warning edges.',
   },
   {
     icon: ScanText,
-    title: 'OCR Processing',
+    tag: 'OCR PIPELINE',
+    title: 'Scanned PDF & Image Support',
     description:
-      'Scanned contracts and image-based PDFs are no barrier. Built-in OCR extracts text so physical paperwork can be analyzed and cross-referenced.',
+      'Physical paperwork is no barrier. Built-in OCR extracts searchable text from scanned contracts, IDs, and signed attachments.',
   },
   {
     icon: Clock,
-    title: 'Data Retention',
+    tag: 'DATA RETENTION',
+    title: 'Automated Expiry Tracking',
     description:
       'Expiry dates are detected automatically so upcoming renewals stay visible and expired records are cleaned up on schedule.',
+  },
+];
+
+const trustPillars = [
+  {
+    icon: Lock,
+    title: 'Organization-Level Isolation',
+    description: 'Row-Level Security ensures your contracts, clauses, and supporting files remain strictly scoped to your organization.',
+  },
+  {
+    icon: Users,
+    title: 'Least-Privilege Team Access',
+    description: 'Onboard staff with a revocable invite code and toggle exact capabilities per team member from the Admin dashboard.',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'Built for Real SMB Workflows',
+    description: 'Designed for business owners reviewing leases and supplier agreements without needing a full-time legal department.',
   },
 ];
 
@@ -73,24 +150,51 @@ export default function Home() {
             left: 0,
             right: 0,
             zIndex: 100,
-            display: 'flex',
+            display: 'grid',
+            gridTemplateColumns: '1fr auto 1fr',
             alignItems: 'center',
-            justifyContent: 'space-between',
             padding: '0 clamp(20px, 4vw, 48px)',
-            height: '60px',
+            height: '66px',
             borderBottom: '0.5px solid rgba(255,255,255,0.06)',
             background: 'rgba(20, 20, 20, 0.92)',
             backdropFilter: 'blur(12px)',
             WebkitBackdropFilter: 'blur(12px)',
           }}
         >
-          <ClarityLogo variant="dark" size={24} wordmarkSize={20} />
+          <a
+            href="#"
+            style={{
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifySelf: 'start',
+            }}
+          >
+            <ClarityLogo variant="dark" size={26} wordmarkSize={21} />
+          </a>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="landing-nav-links" style={{ justifySelf: 'center' }}>
+            {[
+              { href: '#about', label: 'About' },
+              { href: '#how-it-works', label: 'How It Works' },
+              { href: '#features', label: 'Features' },
+            ].map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="btn-sidebar-ghost"
+                style={{ fontSize: '14px', padding: '8px 14px', textDecoration: 'none' }}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifySelf: 'end', gridColumn: 3 }}>
             <button
               onClick={() => router.push('/login')}
               className="btn-sidebar-ghost"
-              style={{ fontSize: '13px', padding: '6px 14px' }}
+              style={{ fontSize: '14px', padding: '7px 14px' }}
             >
               Sign In
             </button>
@@ -98,8 +202,8 @@ export default function Home() {
               whileTap={{ scale: 0.97 }}
               onClick={() => router.push('/signup')}
               style={{
-                fontSize: '13px',
-                padding: '6px 16px',
+                fontSize: '14px',
+                padding: '7px 18px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
@@ -112,7 +216,7 @@ export default function Home() {
                 cursor: 'pointer',
               }}
             >
-              Get Started <ArrowRight size={13} />
+              Get Started <ArrowRight size={14} />
             </motion.button>
           </div>
         </nav>
@@ -158,14 +262,14 @@ export default function Home() {
                   color: 'var(--text-secondary)',
                   maxWidth: '460px',
                   lineHeight: 1.65,
-                  margin: '0 0 34px 0',
+                  margin: '0 0 32px 0',
                 }}
               >
                 Spot risky clauses in leases and business agreements, catch cross-document
                 conflicts, and manage team access — no legal expertise required.
               </p>
 
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '28px' }}>
                 <motion.button
                   id="hero-get-started"
                   whileHover={{ y: -1 }}
@@ -198,20 +302,138 @@ export default function Home() {
                   Sign In
                 </motion.button>
               </div>
+
+              {/* Subtle capability bar */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: '14px',
+                  paddingTop: '18px',
+                  borderTop: '0.5px solid var(--border)',
+                  fontSize: '12px',
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                <span>Built for SMBs</span>
+                <span aria-hidden>·</span>
+                <span>Granular Staff Controls</span>
+                <span aria-hidden>·</span>
+                <span>Auto-Retention</span>
+              </div>
             </motion.div>
 
-            {/* Right column — stacked sample widget */}
+            {/* Right column — interactive macOS sample widget */}
             <InteractiveDemo />
           </div>
         </section>
 
-        {/* ── Features ───────────────────────────────────────── */}
+        {/* ── About Clarity (Alternating: Pillar Cards Left · About Copy Right) ── */}
         <section
+          id="about"
           style={{
-            padding: '72px clamp(20px, 5vw, 64px) 96px',
-            maxWidth: '1100px',
-            margin: '0 auto',
+            padding: '104px clamp(20px, 5vw, 64px)',
+            background: 'var(--bg-surface)',
             borderTop: '0.5px solid var(--border)',
+            borderBottom: '0.5px solid var(--border)',
+          }}
+        >
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <div className="landing-about-grid">
+              {/* Left: Substantial Pillar Cards */}
+              <div className="landing-about-cards" style={{ display: 'grid', gap: '18px' }}>
+                {aboutPillars.map((item, i) => (
+                  <TiltCard
+                    key={item.value}
+                    delay={i * 0.06}
+                    maxTilt={4}
+                    style={{ padding: '24px 28px', borderRadius: '14px' }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                      <span style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        {item.value}
+                      </span>
+                      <span style={{ fontSize: '12px', fontFamily: 'var(--font-mono)', color: 'var(--risk-medium-text)' }}>
+                        {item.label}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.65 }}>
+                      {item.detail}
+                    </p>
+                  </TiltCard>
+                ))}
+              </div>
+
+              {/* Right: Editorial About Clarity Copy */}
+              <motion.div
+                className="landing-about-copy"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <p
+                  style={{
+                    fontSize: '12px',
+                    fontFamily: 'var(--font-mono)',
+                    color: 'var(--risk-medium-text)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '1.2px',
+                    margin: '0 0 14px 0',
+                  }}
+                >
+                  About Clarity
+                </p>
+                <h2
+                  style={{
+                    fontFamily: 'var(--font-serif)',
+                    fontSize: 'clamp(32px, 3.6vw, 46px)',
+                    fontWeight: 700,
+                    lineHeight: 1.12,
+                    letterSpacing: '-0.8px',
+                    margin: '0 0 22px 0',
+                  }}
+                >
+                  Contract clarity shouldn’t require a legal retainer.
+                </h2>
+                <p
+                  style={{
+                    fontSize: '16.5px',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.75,
+                    margin: '0 0 16px 0',
+                  }}
+                >
+                  Small and medium business owners sign property leases, supplier terms, and service
+                  agreements every month—often burying costly auto-renewals, one-sided repair clauses,
+                  or contradictions against earlier addenda inside dense pages of legalese.
+                </p>
+                <p
+                  style={{
+                    fontSize: '16.5px',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.75,
+                    margin: 0,
+                  }}
+                >
+                  Project Clarity pairs AI-powered clause analysis with a private document vault,
+                  OCR scanning, and a visual Knowledge Graph so owners and authorized staff can spot
+                  hidden risks before signing.
+                </p>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── How It Works ───────────────────────────────────── */}
+        <section
+          id="how-it-works"
+          style={{
+            padding: '96px clamp(20px, 5vw, 64px)',
+            maxWidth: '1200px',
+            margin: '0 auto',
           }}
         >
           <motion.div
@@ -223,12 +445,106 @@ export default function Home() {
           >
             <p
               style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 fontFamily: 'var(--font-mono)',
                 color: 'var(--text-muted)',
                 textTransform: 'uppercase',
-                letterSpacing: '1px',
-                marginBottom: '10px',
+                letterSpacing: '1.2px',
+                marginBottom: '12px',
+              }}
+            >
+              How It Works
+            </p>
+            <h2
+              style={{
+                fontFamily: 'var(--font-serif)',
+                fontSize: 'clamp(30px, 3.4vw, 44px)',
+                fontWeight: 700,
+                letterSpacing: '-0.6px',
+                margin: 0,
+              }}
+            >
+              From raw PDF to confident decisions in three steps
+            </h2>
+          </motion.div>
+
+          <div className="landing-three-col">
+            {steps.map((step, i) => {
+              const Icon = step.icon;
+              return (
+                <TiltCard
+                  key={step.num}
+                  delay={i * 0.07}
+                  maxTilt={5}
+                  style={{ padding: '32px', borderRadius: '14px', height: '100%' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px' }}>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        color: 'var(--risk-medium-text)',
+                        background: 'rgba(217, 119, 6, 0.10)',
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                      }}
+                    >
+                      {step.num}
+                    </span>
+                    <div
+                      style={{
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '10px',
+                        background: 'var(--bg-surface)',
+                        border: '0.5px solid var(--border)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      <Icon size={19} />
+                    </div>
+                  </div>
+                  <h3 style={{ fontSize: '18px', fontWeight: 600, margin: '0 0 10px 0' }}>
+                    {step.title}
+                  </h3>
+                  <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
+                    {step.description}
+                  </p>
+                </TiltCard>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ── Features (with 3D Tilt Cards) ──────────────────── */}
+        <section
+          id="features"
+          style={{
+            padding: '84px clamp(20px, 5vw, 64px) 92px',
+            maxWidth: '1200px',
+            margin: '0 auto',
+            borderTop: '0.5px solid var(--border)',
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            style={{ textAlign: 'center', marginBottom: '56px' }}
+          >
+            <p
+              style={{
+                fontSize: '12px',
+                fontFamily: 'var(--font-mono)',
+                color: 'var(--text-muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '1.2px',
+                marginBottom: '12px',
               }}
             >
               What Clarity Does
@@ -236,9 +552,9 @@ export default function Home() {
             <h2
               style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(26px, 3vw, 38px)',
+                fontSize: 'clamp(30px, 3.4vw, 44px)',
                 fontWeight: 700,
-                letterSpacing: '-0.5px',
+                letterSpacing: '-0.6px',
                 margin: 0,
               }}
             >
@@ -250,40 +566,92 @@ export default function Home() {
             {features.map((feature, i) => {
               const Icon = feature.icon;
               return (
-                <motion.div
+                <TiltCard
                   key={feature.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                  className="card"
-                  style={{ padding: '28px', borderRadius: '12px' }}
+                  delay={i * 0.06}
+                  maxTilt={5}
+                  style={{ padding: '32px', borderRadius: '14px', height: '100%' }}
                 >
-                  <div
-                    style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '8px',
-                      background: 'var(--bg-surface)',
-                      border: '0.5px solid var(--border)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginBottom: '16px',
-                      color: 'var(--accent)',
-                    }}
-                  >
-                    <Icon size={17} />
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+                    <div
+                      style={{
+                        width: '42px',
+                        height: '42px',
+                        borderRadius: '10px',
+                        background: 'var(--bg-surface)',
+                        border: '0.5px solid var(--border)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      <Icon size={19} />
+                    </div>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontFamily: 'var(--font-mono)',
+                        letterSpacing: '0.5px',
+                        color: 'var(--text-muted)',
+                        padding: '4px 9px',
+                        borderRadius: '5px',
+                        background: 'var(--bg-surface)',
+                        border: '0.5px solid var(--border)',
+                      }}
+                    >
+                      {feature.tag}
+                    </span>
                   </div>
-                  <h3 style={{ fontSize: '16px', fontWeight: 600, margin: '0 0 8px 0' }}>
+                  <h3 style={{ fontSize: '18px', fontWeight: 600, margin: '0 0 10px 0' }}>
                     {feature.title}
                   </h3>
-                  <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.65, margin: 0 }}>
+                  <p style={{ fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.7, margin: 0 }}>
                     {feature.description}
                   </p>
-                </motion.div>
+                </TiltCard>
               );
             })}
+          </div>
+        </section>
+
+        {/* ── Security & Trust Strip ─────────────────────────── */}
+        <section
+          style={{
+            padding: '56px clamp(20px, 5vw, 64px) 84px',
+            maxWidth: '1200px',
+            margin: '0 auto',
+          }}
+        >
+          <div
+            style={{
+              borderTop: '0.5px solid var(--border)',
+              paddingTop: '48px',
+            }}
+          >
+            <div className="landing-three-col">
+              {trustPillars.map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={item.title}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.4, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)' }}>
+                      <Icon size={15} color="#D97706" />
+                      <h3 style={{ fontSize: '14px', fontWeight: 600, margin: 0 }}>{item.title}</h3>
+                    </div>
+                    <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
+                      {item.description}
+                    </p>
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
