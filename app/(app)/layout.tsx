@@ -175,23 +175,74 @@ function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main content */}
-      <main style={{ flex: 1, minWidth: 0 }}>{children}</main>
-
-      {/* Bottom navigation — mobile only */}
-      <nav className="bottom-nav">
-        {navItems.map((item) => {
-          const isActive = pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`bottom-nav-item ${isActive ? 'active' : ''}`}
+      <main className="app-main" style={{ flex: 1, minWidth: 0 }}>
+        {/* Slim frosted mobile header (portrait & landscape phones only) */}
+        <header className="mobile-top-header">
+          <Link href="/contracts" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+            <ClarityLogo variant="light" size={22} wordmarkSize={19} />
+          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {membership && (
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontFamily: 'var(--font-mono)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.4px',
+                  padding: '2px 7px',
+                  borderRadius: '99px',
+                  background: 'var(--bg-surface)',
+                  border: '0.5px solid var(--border-strong)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {membership.role}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="btn-ghost"
+              style={{ padding: '6px', color: 'var(--text-secondary)' }}
             >
-              <span style={{ display: 'flex', alignItems: 'center' }}>{item.icon}</span>
-              {item.label === 'Knowledge Graph' ? 'Graph' : item.label}
-            </Link>
-          );
-        })}
+              <LogOut size={16} />
+            </button>
+          </div>
+        </header>
+
+        {children}
+      </main>
+
+      {/* Floating frosted-glass bottom pill navigation — mobile portrait & landscape */}
+      <nav className="bottom-nav" aria-label="Primary navigation">
+        <div className="bottom-nav-pill">
+          {navItems.map((item) => {
+            const isActive = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`bottom-nav-item ${isActive ? 'active' : ''}`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="mobile-bottom-active-pill"
+                    transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                    className="bottom-nav-active-bg"
+                  />
+                )}
+                <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center' }}>
+                  {item.icon}
+                </span>
+                <span style={{ position: 'relative', zIndex: 1 }}>
+                  {item.label === 'Knowledge Graph' ? 'Graph' : item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

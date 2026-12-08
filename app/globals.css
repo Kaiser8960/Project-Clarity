@@ -799,35 +799,77 @@ body {
   background: var(--accent-dim);
 }
 
-/* ─── Bottom Navigation (Mobile Only) ──────────────────────────────── */
+/* ─── Mobile Top Header & Floating Frosted Pill Navigation ──────────── */
+
+.mobile-top-header {
+  display: none;
+}
 
 .bottom-nav {
   display: none;
 }
 
+.bottom-nav-pill {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 5px;
+  gap: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 0.5px solid rgba(20, 20, 20, 0.10);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  pointer-events: auto;
+}
+
 .bottom-nav-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 3px;
   flex: 1;
-  padding: 8px 4px;
+  padding: 8px 6px;
+  border-radius: 999px;
   background: transparent;
   border: none;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 10.5px;
+  font-weight: 500;
   font-family: 'DM Sans', sans-serif;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .bottom-nav-item.active {
-  color: var(--accent);
+  color: var(--text-primary);
 }
 
 .bottom-nav-item:hover:not(.active) {
   color: var(--text-secondary);
+}
+
+.bottom-nav-active-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.08);
+  border: 0.5px solid rgba(20, 20, 20, 0.06);
+  z-index: 0;
+}
+
+.admin-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 32px;
+  align-items: start;
 }
 
 /* ─── Mobile Tab Switcher (Contract Viewer) ─────────────────────────── */
@@ -903,37 +945,55 @@ body {
   display: none;
 }
 
-/* ─── Responsive Overrides (≤ 768px) ────────────────────────────────── */
+/* ─── Responsive Overrides (Portrait ≤ 768px & Landscape Phones) ─────── */
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
 
-  /* Sidebar: hide on mobile */
+  /* Sidebar: hide on mobile portrait & landscape phones */
   .sidebar {
     display: none !important;
   }
 
-  /* Bottom nav: show on mobile */
+  /* Slim frosted mobile top header */
+  .mobile-top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 95;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 16px)) 10px max(16px, env(safe-area-inset-left, 16px));
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 0.5px solid rgba(20, 20, 20, 0.08);
+  }
+
+  /* Floating frosted pill bottom nav */
   .bottom-nav {
     display: flex;
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 60px;
-    background: var(--bg-surface);
-    border-top: 0.5px solid var(--border);
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    left: max(14px, env(safe-area-inset-left, 14px));
+    right: max(14px, env(safe-area-inset-right, 14px));
     z-index: 100;
-    align-items: stretch;
+    pointer-events: none;
   }
 
-  /* Main content clearance for bottom nav */
+  /* Main content clearance for floating bottom pill */
   main {
-    padding-bottom: 68px;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Page padding: tighter on mobile */
+  /* Admin 2-col grid stacks cleanly on mobile */
+  .admin-content-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+
+  /* Page padding: tighter on mobile with safe-area support */
   .page-wrapper {
-    padding: 20px 16px !important;
+    padding: 20px max(16px, env(safe-area-inset-right, 16px)) 20px max(16px, env(safe-area-inset-left, 16px)) !important;
   }
 
   /* Headings: slightly smaller */
@@ -959,7 +1019,7 @@ body {
   .contract-viewer-mobile {
     display: flex !important;
     flex-direction: column;
-    height: calc(100dvh - 60px);
+    height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
   }
 
   /* Mobile tab bar */
