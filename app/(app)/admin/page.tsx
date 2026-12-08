@@ -155,14 +155,14 @@ export default function AdminPage() {
 
       <div className="admin-content-grid">
         {/* Staff Table */}
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h2 style={{ fontSize: '16px', fontWeight: 600, margin: '0 0 16px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Users size={16} color="var(--text-muted)" />
             Team Members
           </h2>
 
-          <div className="surface" style={{ overflow: 'hidden' }}>
-            <table className="data-table">
+          <div className="surface" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <table className="data-table" style={{ minWidth: '540px' }}>
               <thead>
                 <tr>
                   <th>Email</th>
@@ -185,6 +185,10 @@ export default function AdminPage() {
                       <td style={{ fontWeight: 500 }}>{member.email}</td>
                       <td>
                         <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          whiteSpace: 'nowrap',
                           fontSize: '11px', fontFamily: 'var(--font-mono)',
                           padding: '2px 8px', borderRadius: '999px',
                           background: member.role === 'admin' ? 'var(--accent-glow)' : 'var(--bg-surface)',
@@ -192,7 +196,7 @@ export default function AdminPage() {
                           border: `0.5px solid ${member.role === 'admin' ? 'var(--border-strong)' : 'var(--border)'}`,
                         }}>
                           {member.role === 'admin' ? (
-                            <><Shield size={10} style={{ display: 'inline', marginRight: 3 }} />Admin</>
+                            <><Shield size={10} />Admin</>
                           ) : 'Staff'}
                         </span>
                       </td>
@@ -248,7 +252,7 @@ export default function AdminPage() {
         </div>
 
         {/* Join Code Panel */}
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h2 style={{ fontSize: '16px', fontWeight: 600, margin: '0 0 16px 0' }}>
             Invite Code
           </h2>

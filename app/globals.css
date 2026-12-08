@@ -96,6 +96,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -104,6 +105,7 @@ body {
   font-family: 'DM Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 /* ─── Scrollbar ─────────────────────────────────────────────────────── */
@@ -989,6 +991,47 @@ body {
   .admin-content-grid {
     grid-template-columns: 1fr !important;
     gap: 24px !important;
+  }
+
+  /* Contract cards stack cleanly into 2 rows on mobile so long filenames never overflow */
+  .contract-list-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .contract-list-actions {
+    margin-left: 0 !important;
+    padding-top: 8px;
+    border-top: 0.5px solid var(--border);
+    justify-content: space-between;
+  }
+
+  /* Knowledge Graph mobile header & controls clearance above floating bottom pill */
+  .graph-page-header {
+    padding: 14px 16px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .graph-legend {
+    display: none !important;
+  }
+
+  .graph-zoom-controls {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+  }
+
+  /* Landing page mobile breathing room */
+  .landing-nav-signin {
+    display: none !important;
+  }
+
+  .landing-hero-section {
+    min-height: auto !important;
+    padding: 92px 20px 56px !important;
   }
 
   /* Page padding: tighter on mobile with safe-area support */

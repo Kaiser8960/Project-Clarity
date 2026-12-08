@@ -255,8 +255,8 @@ export function SkeletonAdminDashboard() {
         <Skeleton width={280} height={14} />
       </div>
       <SkeletonStatCards count={3} />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '32px', alignItems: 'start' }}>
-        <div className="surface" style={{ padding: '16px', display: 'grid', gap: '14px' }}>
+      <div className="admin-content-grid">
+        <div className="surface" style={{ padding: '16px', display: 'grid', gap: '14px', minWidth: 0 }}>
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0' }}>
               <Skeleton width="32%" height={14} />

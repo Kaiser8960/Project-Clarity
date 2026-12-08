@@ -450,6 +450,7 @@ export default function KnowledgeGraph({
 
       {/* Compact Legend overlay */}
       <div
+        className="graph-legend"
         style={{
           position: 'absolute',
           bottom: '14px',
@@ -497,6 +498,7 @@ export default function KnowledgeGraph({
       {/* Floating Zoom / Fit controls */}
       {nodes.length > 0 && (
         <div
+          className="graph-zoom-controls"
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'absolute',

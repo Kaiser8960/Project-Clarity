@@ -161,12 +161,15 @@ export default function GraphPage() {
 
         {/* Header */}
         <div
+          className="graph-page-header"
           style={{
             padding: '20px 32px',
             borderBottom: '0.5px solid var(--border)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            gap: '12px',
+            flexWrap: 'wrap',
           }}
         >
           <div>
@@ -214,7 +217,7 @@ export default function GraphPage() {
           </div>
 
           {/* Filter pills */}
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div className="filter-pill-row" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {[
               { type: 'contract', label: 'Contracts', color: '#F59E0B' },
               { type: 'document', label: 'Documents', color: '#7C3AED' },

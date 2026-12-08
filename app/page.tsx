@@ -207,7 +207,7 @@ export default function Home() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifySelf: 'end', gridColumn: 3 }}>
             <button
               onClick={() => router.push('/login')}
-              className="btn-sidebar-ghost"
+              className="btn-sidebar-ghost landing-nav-signin"
               style={{ fontSize: '14px', padding: '7px 14px' }}
             >
               Sign In
@@ -237,6 +237,7 @@ export default function Home() {
 
         {/* ── Split Hero (Left Editorial Copy · Right Sample Widget) ── */}
         <section
+          className="landing-hero-section"
           style={{
             minHeight: 'calc(100vh - 20px)',
             display: 'flex',

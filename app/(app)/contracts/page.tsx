@@ -418,12 +418,14 @@ export default function ContractsPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98, y: -4 }}
               transition={{ duration: 0.22, delay: Math.min(i * 0.03, 0.2), ease: [0.16, 1, 0.3, 1] }}
-              className="card"
+              className="card contract-list-card"
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                gap: '12px',
                 padding: '14px 16px',
+                minWidth: 0,
               }}
             >
               {/* Left: clickable link area */}
@@ -477,7 +479,7 @@ export default function ContractsPage() {
               </Link>
 
               {/* Right: retention + conditional delete */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0, marginLeft: '16px' }}>
+              <div className="contract-list-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0, marginLeft: '16px' }}>
                 <RetentionPill status={getRetentionStatus(contract.expiry_date)} />
 
                 {canDelete && (
