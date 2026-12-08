@@ -389,28 +389,79 @@ export default function GraphPage() {
         </div>
       </div>
 
-      {/* Mobile bottom sheet — shows when a node is selected, hidden on desktop via CSS */}
+      {/* Mobile floating detail card — shows when a node is selected, hidden on desktop via CSS */}
       {selectedNode && (
         <div className="graph-bottom-sheet">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <div>
-              <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '10px' }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  padding: '2px 8px',
+                  borderRadius: '4px',
+                  fontSize: '10.5px',
+                  fontFamily: 'var(--font-mono)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px',
+                  marginBottom: '6px',
+                  background:
+                    selectedNode.type === 'contract'
+                      ? 'rgba(245, 158, 11, 0.12)'
+                      : selectedNode.type === 'document'
+                        ? 'rgba(124, 58, 237, 0.10)'
+                        : 'rgba(21, 128, 61, 0.10)',
+                  color:
+                    selectedNode.type === 'contract'
+                      ? '#92400E'
+                      : selectedNode.type === 'document'
+                        ? '#5B21B6'
+                        : '#166534',
+                  border: `0.5px solid ${
+                    selectedNode.type === 'contract'
+                      ? 'rgba(245, 158, 11, 0.35)'
+                      : selectedNode.type === 'document'
+                        ? 'rgba(124, 58, 237, 0.30)'
+                        : 'rgba(21, 128, 61, 0.30)'
+                  }`,
+                }}
+              >
                 {selectedNode.type}
-              </div>
-              <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)' }}>
+              </span>
+              <div
+                style={{
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
+                  overflowWrap: 'anywhere',
+                  wordBreak: 'break-word',
+                  lineHeight: 1.35,
+                }}
+              >
                 {selectedNode.label}
               </div>
             </div>
             <button
               className="btn-ghost"
               onClick={() => setSelectedNode(null)}
+              aria-label="Close node details"
               style={{ padding: '4px 8px', flexShrink: 0 }}
             >
               ✕
             </button>
           </div>
           {selectedNode.description && (
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
+            <p
+              style={{
+                fontSize: '13px',
+                color: 'var(--text-secondary)',
+                margin: 0,
+                lineHeight: 1.6,
+                background: 'var(--bg-surface)',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '0.5px solid var(--border)',
+              }}
+            >
               {selectedNode.description}
             </p>
           )}

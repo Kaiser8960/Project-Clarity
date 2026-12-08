@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { FileText, FolderOpen, Network, LogOut, ShieldCheck } from 'lucide-react';
-import { motion, MotionConfig } from 'framer-motion';
+import { motion, MotionConfig, LayoutGroup } from 'framer-motion';
 import { MembershipProvider, useMembership } from '@/components/providers/MembershipProvider';
 import ClarityLogo from '@/components/ui/ClarityLogo';
 
@@ -18,9 +18,14 @@ function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
-  const { isAdmin, membership } = useMembership();
+  const { isAdmin, membership, loading: membershipLoading } = useMembership();
 
   const handleSignOut = async () => {
+    try {
+      sessionStorage.removeItem('clarity_cached_role');
+    } catch {
+      // Ignore storage errors
+    }
     await supabase.auth.signOut();
     router.push('/');
     router.refresh();
@@ -52,57 +57,60 @@ function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Nav */}
-        <nav style={{ flex: 1, padding: '12px 8px' }}>
-          {navItems.map((item) => {
-            const isActive = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`nav-item ${isActive ? 'active' : ''}`}
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  padding: '10px 12px',
-                  borderRadius: 'var(--radius)',
-                  fontSize: '14px',
-                  fontWeight: isActive ? 500 : 400,
-                  color: isActive ? 'var(--sidebar-active-text)' : 'var(--sidebar-text)',
-                  textDecoration: 'none',
-                  marginBottom: '2px',
-                }}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="sidebar-active-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      borderRadius: 'var(--radius)',
-                      background: 'var(--sidebar-active-bg)',
-                      zIndex: 0,
-                    }}
-                  />
-                )}
-                <span
+        <LayoutGroup id="desktop-sidebar-nav">
+          <nav style={{ flex: 1, padding: '12px 8px' }}>
+            {navItems.map((item) => {
+              const isActive = pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`nav-item ${isActive ? 'active' : ''}`}
                   style={{
                     position: 'relative',
-                    zIndex: 1,
                     display: 'flex',
                     alignItems: 'center',
-                    color: isActive ? 'var(--sidebar-active-text)' : 'var(--sidebar-text-muted)',
+                    gap: '10px',
+                    padding: '10px 12px',
+                    borderRadius: 'var(--radius)',
+                    fontSize: '14px',
+                    fontWeight: isActive ? 500 : 400,
+                    color: isActive ? 'var(--sidebar-active-text)' : 'var(--sidebar-text)',
+                    textDecoration: 'none',
+                    marginBottom: '2px',
                   }}
                 >
-                  {item.icon}
-                </span>
-                <span style={{ position: 'relative', zIndex: 1 }}>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      layout="position"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        borderRadius: 'var(--radius)',
+                        background: 'var(--sidebar-active-bg)',
+                        zIndex: 0,
+                      }}
+                    />
+                  )}
+                  <span
+                    style={{
+                      position: 'relative',
+                      zIndex: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      color: isActive ? 'var(--sidebar-active-text)' : 'var(--sidebar-text-muted)',
+                    }}
+                  >
+                    {item.icon}
+                  </span>
+                  <span style={{ position: 'relative', zIndex: 1 }}>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </LayoutGroup>
 
         {/* Role, User Email & Sign out */}
         <div style={{ padding: '12px 8px', borderTop: '0.5px solid var(--sidebar-border)' }}>
@@ -216,34 +224,45 @@ function AppShell({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* Floating frosted-glass bottom pill navigation — mobile portrait & landscape */}
-      <nav className="bottom-nav" aria-label="Primary navigation">
-        <div className="bottom-nav-pill">
-          {navItems.map((item) => {
-            const isActive = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`bottom-nav-item ${isActive ? 'active' : ''}`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="mobile-bottom-active-pill"
-                    transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-                    className="bottom-nav-active-bg"
-                  />
-                )}
-                <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center' }}>
-                  {item.icon}
-                </span>
-                <span style={{ position: 'relative', zIndex: 1 }}>
-                  {item.label === 'Knowledge Graph' ? 'Graph' : item.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      {!membershipLoading && (
+        <LayoutGroup id="mobile-bottom-nav">
+          <motion.nav
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="bottom-nav"
+            aria-label="Primary navigation"
+          >
+            <div className="bottom-nav-pill">
+              {navItems.map((item) => {
+                const isActive = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`bottom-nav-item ${isActive ? 'active' : ''}`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="mobile-bottom-active-pill"
+                        layout="position"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                        className="bottom-nav-active-bg"
+                      />
+                    )}
+                    <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center' }}>
+                      {item.icon}
+                    </span>
+                    <span style={{ position: 'relative', zIndex: 1 }}>
+                      {item.label === 'Knowledge Graph' ? 'Graph' : item.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </motion.nav>
+        </LayoutGroup>
+      )}
     </div>
   );
 }

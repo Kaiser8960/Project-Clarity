@@ -26,9 +26,23 @@ const MembershipContext = createContext<MembershipContextValue>({
   refresh: async () => {},
 });
 
+const ROLE_CACHE_KEY = 'clarity_cached_role';
+
 export function MembershipProvider({ children }: { children: ReactNode }) {
   const [membership, setMembership] = useState<UserMembership | null>(null);
   const [loading, setLoading] = useState(true);
+  const [cachedIsAdmin, setCachedIsAdmin] = useState<boolean | null>(null);
+
+  // Hydrate cached role synchronously on mount so returning Admin sessions never flash 3->4 icons
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(ROLE_CACHE_KEY);
+      if (saved === 'admin') setCachedIsAdmin(true);
+      else if (saved === 'staff') setCachedIsAdmin(false);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
   const fetchMembership = useCallback(async () => {
     try {
@@ -36,6 +50,11 @@ export function MembershipProvider({ children }: { children: ReactNode }) {
       if (res.ok) {
         const data: UserMembership = await res.json();
         setMembership(data);
+        try {
+          sessionStorage.setItem(ROLE_CACHE_KEY, data.role);
+        } catch {
+          // Ignore storage access errors
+        }
       } else {
         setMembership(null);
       }
@@ -50,7 +69,9 @@ export function MembershipProvider({ children }: { children: ReactNode }) {
     fetchMembership();
   }, [fetchMembership]);
 
-  const isAdmin = membership?.role === 'admin';
+  const isAdmin = loading
+    ? cachedIsAdmin === true
+    : membership?.role === 'admin';
 
   const can = useCallback(
     (permission: Permission): boolean => {

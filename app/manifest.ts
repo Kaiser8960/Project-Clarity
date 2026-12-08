@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Clarity — Smart Contract Risk Highlighter',
+    name: 'Clarity',
     short_name: 'Clarity',
     description:
       'AI-powered contract risk analysis, cross-document conflict detection, and document vault for small businesses.',
@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#FFFFFF',
+    background_color: '#141414',
     theme_color: '#141414',
     categories: ['business', 'productivity', 'utilities'],
     icons: [

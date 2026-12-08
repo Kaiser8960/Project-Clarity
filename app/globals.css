@@ -255,7 +255,7 @@ body {
 /* ─── Navigation ────────────────────────────────────────────────────── */
 
 .nav-item {
-  transition: all 0.2s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .nav-item:hover:not(.active) {
@@ -1016,7 +1016,8 @@ body {
   }
 
   .graph-legend {
-    display: none !important;
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 14px !important;
   }
 
   .graph-zoom-controls {
@@ -1024,9 +1025,15 @@ body {
     right: 14px !important;
   }
 
-  /* Landing page mobile breathing room */
+  /* Landing page mobile breathing room — keep both Sign In & Get Started visible */
   .landing-nav-signin {
-    display: none !important;
+    font-size: 12.5px !important;
+    padding: 6px 10px !important;
+  }
+
+  .landing-nav-cta {
+    font-size: 12.5px !important;
+    padding: 6px 12px !important;
   }
 
   .landing-hero-section {
@@ -1099,20 +1106,23 @@ body {
     width: 100% !important;
   }
 
-  /* Graph bottom sheet: show when active */
+  /* Graph bottom sheet: crisp floating card safely above the floating pill */
   .graph-bottom-sheet {
     display: block;
     position: fixed;
-    bottom: 60px; /* above bottom nav */
-    left: 0;
-    right: 0;
-    background: var(--bg-card);
-    border-top: 0.5px solid var(--border);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    padding: 16px;
-    z-index: 90;
-    animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    max-height: 50vh;
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    left: max(14px, env(safe-area-inset-left, 14px));
+    right: max(14px, env(safe-area-inset-right, 14px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 0.5px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+    padding: 16px 18px;
+    z-index: 95;
+    animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    max-height: 44dvh;
     overflow-y: auto;
   }
 

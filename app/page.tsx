@@ -215,6 +215,7 @@ export default function Home() {
             <motion.button
               whileTap={{ scale: 0.97 }}
               onClick={() => router.push('/signup')}
+              className="landing-nav-cta"
               style={{
                 fontSize: '14px',
                 padding: '7px 18px',
