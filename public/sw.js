@@ -2,7 +2,7 @@
 // - Caches ONLY static shell assets and the /offline fallback page
 // - NEVER caches /api/* or Supabase requests so org data & staff permissions stay strictly fresh and private
 
-const CACHE_NAME = 'clarity-shell-v1';
+const CACHE_NAME = 'clarity-shell-v2';
 const OFFLINE_URL = '/offline';
 const STATIC_ASSETS = [
   OFFLINE_URL,
