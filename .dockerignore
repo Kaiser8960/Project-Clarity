@@ -9,3 +9,9 @@ scratch
 *.tsbuildinfo
 npm-debug.log*
 .DS_Store
+
+*Google Play package.zip
+*.keystore
+*.apk
+*.aab
+

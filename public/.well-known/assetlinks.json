@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.railway.up.project_clarity_production.twa",
+      "sha256_cert_fingerprints": [
+        "19:F9:3F:CE:52:38:B3:FD:8A:89:04:FA:44:DF:68:8F:7F:FF:3D:F2:9F:1F:16:54:D6:4C:11:C3:F4:76:0D:B4"
+      ]
+    }
+  }
+]
