@@ -20,14 +20,14 @@ export default function ClarityLogo({
   const ink = variant === 'light' ? '#141414' : '#FFFFFF';
   const accent = '#D97706';
   const accentSoft =
-    variant === 'light' ? 'rgba(217, 119, 6, 0.16)' : 'rgba(217, 119, 6, 0.26)';
+    variant === 'light' ? 'rgba(217, 119, 6, 0.16)' : 'rgba(217, 119, 6, 0.28)';
 
   return (
     <span
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: Math.max(7, Math.round(size * 0.3)),
+        gap: Math.max(7, Math.round(size * 0.28)),
         userSelect: 'none',
       }}
     >
@@ -40,20 +40,27 @@ export default function ClarityLogo({
         aria-hidden="true"
         style={{ flexShrink: 0 }}
       >
+        <text
+          x="16.5"
+          y="29.5"
+          textAnchor="middle"
+          fill={ink}
+          style={{
+            fontFamily: 'var(--font-serif)',
+            fontSize: '33px',
+            fontWeight: 400,
+          }}
+        >
+          C
+        </text>
         <path
-          d="M26.5 11.2C24.4 8.3 21 6.5 17.2 6.5C10.9 6.5 5.8 11.6 5.8 18C5.8 24.4 10.9 29.5 17.2 29.5C21 29.5 24.4 27.7 26.5 24.8"
-          stroke={ink}
-          strokeWidth="2.75"
-          strokeLinecap="round"
-        />
-        <path
-          d="M18.2 12.2L24 18L18.2 23.8L12.4 18L18.2 12.2Z"
+          d="M21.2 13.0L26.2 18.0L21.2 23.0L16.2 18.0L21.2 13.0Z"
           fill={accentSoft}
           stroke={accent}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
+          strokeWidth="1.25"
+          strokeLinejoin="miter"
         />
-        <circle cx="18.2" cy="18" r="2.1" fill={accent} />
+        <circle cx="21.2" cy="18.0" r="1.45" fill={accent} />
       </svg>
 
       {showWordmark && (
