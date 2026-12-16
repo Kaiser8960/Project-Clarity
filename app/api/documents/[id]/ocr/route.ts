@@ -1,8 +1,9 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { extractTextFromPdf, ocrFromImage, countWords } from '@/lib/ocr';
-import { generateEmbedding, chunkText } from '@/lib/embeddings';
+import { chunkText } from '@/lib/embeddings';
 import { extractExpiryDate } from '@/lib/gemini';
+import { getUserMembership } from '@/lib/permissions';
 
 export const maxDuration = 60;
 
@@ -83,21 +84,23 @@ export async function POST(
     // Delete existing chunks
     await supabase.from('document_chunks').delete().eq('document_id', id);
 
-    for (let i = 0; i < chunks.length; i++) {
-      let embedding: number[] | null = null;
-      try {
-        embedding = await generateEmbedding(chunks[i]);
-      } catch (err) {
-        console.error('Embedding for chunk failed:', err);
-      }
+    const membership = await getUserMembership();
 
-      await supabase.from('document_chunks').insert({
+    for (let i = 0; i < chunks.length; i++) {
+      // Embeddings disabled: DB column is vector(768) while gemini-embedding-001 returns 3072 dims.
+      // Passing null guarantees document_chunks always saves reliably for cross-document analysis.
+      const { error: chunkError } = await supabase.from('document_chunks').insert({
         user_id: user.id,
+        org_id: membership?.orgId ?? doc.org_id ?? null,
         document_id: id,
         chunk_text: chunks[i],
         chunk_index: i,
-        embedding,
+        embedding: null,
       });
+
+      if (chunkError) {
+        console.error(`[OCR] Failed to insert chunk ${i} for document ${id}:`, chunkError.message);
+      }
     }
 
     // Resolve expiry date (already running in parallel)

@@ -118,12 +118,13 @@ export async function POST(
       .delete()
       .eq('contract_id', id);
 
-    // Delete existing graph edges to prevent duplication
+    // Delete only previous AI conflict edges to prevent duplication while preserving 'linked' edges (SR11)
     await supabase
       .from('graph_edges')
       .delete()
       .eq('source_type', 'contract')
-      .eq('source_id', id);
+      .eq('source_id', id)
+      .eq('edge_type', 'conflict');
 
     // Store each risk as a contract_clause.
     // Embeddings are optional — if the embedding API fails, we still save the clause.

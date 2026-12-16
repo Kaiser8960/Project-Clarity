@@ -30,21 +30,29 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
+    // SR10: Server-side file type and 20 MB size enforcement
+    const isPdf =
+      file.type === 'application/pdf' ||
+      file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      return NextResponse.json(
+        { error: 'Unsupported file type. Contracts must be uploaded as PDF files.' },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      return NextResponse.json(
+        { error: 'File too large. Maximum contract size is 20 MB.' },
+        { status: 400 }
+      );
+    }
+
     // Read the file buffer FIRST before uploading to Supabase, 
     // otherwise the stream gets consumed and arrayBuffer() returns empty/fails.
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // Upload to Supabase Storage
-    const fileName = `${user.id}/${crypto.randomUUID()}-${file.name}`;
-    const { error: uploadError } = await supabase.storage
-      .from('contracts')
-      .upload(fileName, file);
-
-    if (uploadError) {
-      return NextResponse.json({ error: uploadError.message }, { status: 500 });
-    }
-
-    // Extract text from PDF (with OCR fallback for scanned docs)
+    // Extract text from PDF (with OCR fallback for scanned docs) BEFORE persisting
     let rawText = '';
     try {
       const extractResult = await extractTextFromPdf(buffer);
@@ -54,7 +62,28 @@ export async function POST(request: NextRequest) {
       rawText = '';
     }
 
-    const wordCount = rawText ? countWords(rawText) : 0;
+    // SR13: Reject uploads where text extraction yields empty/null text
+    if (!rawText || rawText.trim().length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            'No readable text could be extracted from this PDF. Please upload a clearer scan or a digital PDF.',
+        },
+        { status: 422 }
+      );
+    }
+
+    // Upload to Supabase Storage only after validation & extraction succeed
+    const fileName = `${user.id}/${crypto.randomUUID()}-${file.name}`;
+    const { error: uploadError } = await supabase.storage
+      .from('contracts')
+      .upload(fileName, buffer, { contentType: 'application/pdf' });
+
+    if (uploadError) {
+      return NextResponse.json({ error: uploadError.message }, { status: 500 });
+    }
+
+    const wordCount = countWords(rawText);
 
     // Extract expiry date using Gemini
     let expiryDate = null;
