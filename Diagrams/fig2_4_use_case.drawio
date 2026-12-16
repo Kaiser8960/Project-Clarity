@@ -1,0 +1,122 @@
+<mxfile host="app.diagrams.net" modified="2026-12-16T11:00:00.000Z" agent="Project Clarity" version="24.0.0">
+  <diagram id="usecase-clarity" name="Figure 2.4 Use Case Diagram">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- System Boundary -->
+        <mxCell id="sys" value="Project Clarity System" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontFamily=Arial;fontSize=14;fontStyle=1;fillColor=#FAFAFA;strokeColor=#222222;strokeWidth=2;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="230" y="30" width="730" height="790" as="geometry" />
+        </mxCell>
+
+        <!-- Actors -->
+        <mxCell id="admin" value="Admin&#xa;(SMB Owner)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="75" y="180" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="staff" value="Staff&#xa;(Authorized Member)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="75" y="540" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="gemini" value="Google Gemini&#xa;2.5 Flash AI" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="390" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cron" value="Supabase pg_cron&#xa;Scheduler" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="670" width="40" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Left Column Use Cases -->
+        <mxCell id="uc1" value="Register Organization &amp; Admin Account" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="80" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc2" value="Generate / Regenerate Staff Invite Code" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="142" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc3" value="Manage Staff Permissions (RBAC)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="204" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc4" value="View All Organization Contracts" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="266" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc5" value="Sign In / Reset Password (JWT)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="336" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc6" value="Upload Contract PDF &amp; Extract Text" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="398" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc7" value="Run AI Risk Analysis &amp; Highlight Clauses" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="460" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc8" value="Upload Supporting Doc, OCR &amp; Link" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="522" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc9" value="Explore Interactive Knowledge Graph" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="584" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc10" value="View &amp; Export Risk Report (JSON / TXT)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="646" width="250" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="uc11" value="Join Organization via Invite Code" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="726" width="250" height="46" as="geometry" />
+        </mxCell>
+
+        <!-- Right Column Use Cases -->
+        <mxCell id="uc12" value="Delete Contracts / Documents&#xa;(Admin or delete_records)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#F5F5F5;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="680" y="150" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="uc13" value="Configure Document Retention&#xa;Expiry Date" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#F5F5F5;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="680" y="250" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="uc14" value="Detect Cross-Document Conflicts&#xa;(Multimodal Vision)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#F5F5F5;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="680" y="405" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="uc15" value="Auto-Detect Document&#xa;Expiry Date (Vision)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#F5F5F5;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="680" y="518" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="uc16" value="Nightly Auto-Delete Expired&#xa;DB Records (00:00 UTC)" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#F5F5F5;strokeColor=#222222;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="680" y="683" width="230" height="54" as="geometry" />
+        </mxCell>
+
+        <!-- Admin Associations -->
+        <mxCell id="e_a1" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a2" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a3" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a4" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a5" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a6" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a7" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a8" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a9" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a10" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="admin" target="uc10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_a12" style="endArrow=none;html=1;strokeColor=#222222;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="admin" target="uc12">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="95" y="55" /><mxPoint x="795" y="55" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_a13" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="uc4" target="uc13"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Staff Associations -->
+        <mxCell id="e_s5" style="endArrow=none;html=1;strokeColor=#555555;" edge="1" parent="1" source="staff" target="uc5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_s6" style="endArrow=none;html=1;strokeColor=#555555;" edge="1" parent="1" source="staff" target="uc6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_s7" style="endArrow=none;html=1;strokeColor=#555555;" edge="1" parent="1" source="staff" target="uc7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_s8" style="endArrow=none;html=1;strokeColor=#555555;" edge="1" parent="1" source="staff" target="uc8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_s9" style="endArrow=none;html=1;strokeColor=#555555;" edge="1" parent="1" source="staff" target="uc9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_s10" style="endArrow=none;html=1;strokeColor=#555555;" edge="1" parent="1" source="staff" target="uc10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_s11" style="endArrow=none;html=1;strokeColor=#555555;" edge="1" parent="1" source="staff" target="uc11"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Include / Extend -->
+        <mxCell id="inc1" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;fontFamily=Arial;fontSize=10;fontStyle=2;strokeColor=#222222;" edge="1" parent="1" source="uc7" target="uc14"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ext1" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;fontFamily=Arial;fontSize=10;fontStyle=2;strokeColor=#222222;" edge="1" parent="1" source="uc8" target="uc15"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- External Actors -->
+        <mxCell id="e_g1" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="uc14" target="gemini"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g2" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="uc15" target="gemini"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g3" style="endArrow=none;html=1;strokeColor=#222222;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="uc7" target="gemini">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="995" y="483" /><mxPoint x="995" y="430" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_c1" style="endArrow=none;html=1;strokeColor=#222222;" edge="1" parent="1" source="uc16" target="cron"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

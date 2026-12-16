@@ -1,0 +1,34 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'primaryColor': '#FFFFFF', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#333333', 'clusterBkg': '#F7F7F7', 'clusterBorder': '#555555', 'fontFamily': 'Arial'}}}%%
+flowchart LR
+    subgraph CLIENT["Client Tier (HTTPS)"]
+        direction TB
+        C1["Desktop Web Browser<br/>Admin & Staff Workspace<br/>Contract Viewer, DMS, Graph, Admin Panel"]
+        C2["Mobile PWA (Android / iOS)<br/>manifest.ts + Service Worker (sw.js)<br/>Branded /offline Fallback & App Icons"]
+        C3["Client State & Visualization<br/>React 19, TypeScript 5, Tailwind CSS v4,<br/>Framer Motion 14, Zustand 5, react-force-graph-2d"]
+        C1 --- C3
+        C2 --- C3
+    end
+
+    subgraph SERVER["Application Tier — Railway (Node 20 Docker Container)"]
+        direction TB
+        M["Next.js 16.2.1 Proxy Middleware (proxy.ts)<br/>JWT Cookie Refresh & Admin Route Guard (SR6)"]
+        subgraph NEXT["Next.js App Router"]
+            direction LR
+            PG["App Pages<br/>/, /login, /register, /join,<br/>/contracts, /contracts/[id],<br/>/documents, /graph, /admin, /offline"]
+            API["Server API Routes (/api/*)<br/>Auth, Admin RBAC, Contracts Upload/Analyze/Delete,<br/>Documents Upload/OCR/Link/Delete,<br/>Graph, Reports Export, Retention"]
+        end
+        OCR["Server-Side Document & OCR Engine<br/>pdf-parse (Digital PDFs) + pdf2pic + Tesseract.js v7 (eng.traineddata)<br/>Pre-installed OS Binaries: GraphicsMagick & Ghostscript<br/>Server Guards: SR2, SR4, SR7, SR8, SR10, SR13"]
+        M --> PG
+        M --> API
+        API --> OCR
+    end
+
+    subgraph CLOUD["Managed Cloud Data & AI Services"]
+        direction TB
+        SB["Supabase Backend<br/>Auth (JWT), PostgreSQL 15+ (8 Tables),<br/>Non-Recursive RLS (SR1), pgvector (schema-ready),<br/>pg_cron (00:00 UTC), Private Storage Buckets"]
+        AI["Google Gemini AI (Server-Only, SR5)<br/>Model: gemini-2.5-flash<br/>Risk Clause JSON Extraction & Regex Recovery (SR12)<br/>Multimodal Vision Cross-Doc Conflict Detection<br/>Automatic Document Expiry Date Extraction"]
+    end
+
+    CLIENT <-->|"HTTPS / Cookies"| M
+    API <-->|"SQL / Storage / Auth"| SB
+    API <-->|"HTTPS REST (Server-Only Key)"| AI

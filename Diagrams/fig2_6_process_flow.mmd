@@ -1,0 +1,16 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'primaryColor': '#FFFFFF', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#333333', 'clusterBkg': '#F7F7F7', 'clusterBorder': '#555555', 'fontFamily': 'Arial'}}}%%
+flowchart TD
+    S1["1. Auth, Org Onboarding & RBAC<br/>Admin registers org (unique join_code) or regenerates code (SR3)<br/>Staff joins via join_code with granular JSONB permissions<br/>proxy.ts validates JWT (SR6); lib/permissions.ts enforces RBAC (SR2)"]
+
+    S2["2. Contract Upload & Validation (/api/contracts/upload)<br/>Enforce PDF type & max 20 MB server-side (SR10)<br/>Extract text via pdf-parse or pdf2pic + Tesseract.js OCR<br/>Reject empty/unreadable text with HTTP 422 (SR13)<br/>Save to private Storage + contracts; auto-detect expiry via Gemini"]
+
+    S3["3. Supporting Documents, OCR & Linking (/documents)<br/>Upload PDF/PNG/JPG <= 20 MB to private Storage (SR10)<br/>/api/documents/[id]/ocr extracts text, chunks into document_chunks<br/>Parallel Gemini Vision call auto-detects ID/permit expiry date<br/>Link document to contract (contract_documents & graph_edges)"]
+
+    S4["4. Multimodal Gemini 2.5 Flash Analysis (/api/contracts/[id]/analyze)<br/>Combine contract raw_text + linked chunks + inline PNG/JPG images<br/>Return structured JSON risks & cross-doc conflicts with regex recovery<br/>On API failure: preserve existing clauses unchanged (SR12)<br/>On success: wipe old clauses & 'conflict' edges, keep 'linked' edges (SR11)"]
+
+    S5["5. Interactive Risk Viewer & Knowledge Graph<br/>Contract Viewer highlights clauses (High/Med/Low/Cross-Doc) + RiskDetailModal<br/>Knowledge Graph (/graph) renders Contracts, Docs & Clauses via react-force-graph-2d<br/>Supports pan, zoom, drag, node-type filters & NodeDetailPanel"]
+
+    S6["6. Report Export & Automated Retention Governance<br/>Export full clause risk report as JSON or TXT (/api/reports/[id]/export)<br/>Adjust expiry_date via PATCH /api/retention/[id] with DMS status badges<br/>Nightly pg_cron (00:00 UTC) deletes expired DB rows in FK-safe order"]
+
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6
+    S5 -.->|"Re-analyze (SR11)"| S4

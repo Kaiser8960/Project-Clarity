@@ -1,0 +1,57 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'primaryColor': '#FFFFFF', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#333333', 'clusterBkg': '#F7F7F7', 'clusterBorder': '#555555', 'fontFamily': 'Arial'}}}%%
+flowchart LR
+    Admin["Actor: Admin<br/>(SMB Owner)"]
+    Staff["Actor: Staff<br/>(Authorized Member)"]
+    Gemini["External Actor:<br/>Google Gemini 2.5 Flash"]
+    Cron["External Actor:<br/>Supabase pg_cron"]
+
+    subgraph SYS["Project Clarity System Boundary"]
+        direction TB
+        UC1(["Register Organization & Admin Account"])
+        UC2(["Generate / Regenerate Staff Invite Code"])
+        UC3(["Manage Staff Permissions (RBAC)"])
+        UC4(["View All Organization Contracts"])
+        UC5(["Sign In / Reset Password (JWT)"])
+        UC6(["Join Organization via Invite Code"])
+        UC7(["Upload Contract PDF & Extract Text"])
+        UC8(["Run AI Risk Analysis & Highlight Clauses"])
+        UC9(["Detect Cross-Document Conflicts"])
+        UC10(["Upload Supporting Doc, OCR & Link"])
+        UC11(["Auto-Detect Expiry Date (Vision)"])
+        UC12(["Explore Interactive Knowledge Graph"])
+        UC13(["View & Export Risk Report (JSON / TXT)"])
+        UC14(["Configure Document Retention Expiry"])
+        UC15(["Delete Contracts / Docs (Admin or delete_records)"])
+        UC16(["Nightly Auto-Delete Expired DB Records"])
+    end
+
+    Admin --> UC1
+    Admin --> UC2
+    Admin --> UC3
+    Admin --> UC4
+    Admin --> UC5
+    Admin --> UC7
+    Admin --> UC8
+    Admin --> UC10
+    Admin --> UC12
+    Admin --> UC13
+    Admin --> UC14
+    Admin --> UC15
+
+    Staff --> UC5
+    Staff --> UC6
+    Staff --> UC7
+    Staff --> UC8
+    Staff --> UC10
+    Staff --> UC12
+    Staff --> UC13
+    Staff --> UC14
+    Staff -.->|"if delete_records"| UC15
+
+    UC8 -.->|"<<include>>"| UC9
+    UC10 -.->|"<<extend>>"| UC11
+
+    UC8 --- Gemini
+    UC9 --- Gemini
+    UC11 --- Gemini
+    UC16 --- Cron

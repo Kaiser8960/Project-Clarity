@@ -1,0 +1,33 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'primaryColor': '#FFFFFF', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#333333', 'clusterBkg': '#F7F7F7', 'clusterBorder': '#555555', 'fontFamily': 'Arial'}}}%%
+flowchart LR
+    subgraph EDGE["1. Edge & API Security Layer"]
+        direction TB
+        P1["proxy.ts (SR6)<br/>Refresh Supabase SSR JWT Cookies<br/>Guard /contracts, /documents, /graph, /admin<br/>Enforce role = admin on /admin/*"]
+        P2["lib/permissions.ts (SR2, SR4, SR7, SR8)<br/>Verify 5 JSONB Staff Flags Server-Side<br/>Block Non-Admin Role/Permission Edits<br/>Scope Staff Queries to Own Uploads"]
+        P3["Invite Code & Secrets (SR3, SR5)<br/>Regenerate join_code Immediately Invalidates Old Code<br/>Service-Role & Gemini Keys Server-Side Only"]
+        P1 --> P2 --> P3
+    end
+
+    subgraph RLS["2. Non-Recursive RLS Policies (Migrations 002, 005, 006)"]
+        direction TB
+        R1["organizations<br/>SELECT allowed for authenticated join-code lookup"]
+        R2["organization_memberships<br/>Users read ONLY own row (user_id = auth.uid())<br/>Admin staff reads use server service-role client"]
+        R3["6 Core Data Tables (SR1)<br/>contracts, contract_clauses, documents,<br/>document_chunks, contract_documents, graph_edges<br/>Scoped by org_id IN caller memberships"]
+    end
+
+    subgraph STORAGE["3. Private Storage Buckets"]
+        direction TB
+        S1["Bucket: contracts (Private)<br/>/{user_id}/{uuid}-{file}.pdf<br/>PDF only, max 20 MB (SR10)<br/>Reject empty text before upload (SR13)"]
+        S2["Bucket: documents (Private)<br/>/{user_id}/{uuid}-{file}<br/>PDF / PNG / JPG, max 20 MB (SR10)<br/>Manual DELETE removes Storage + DB rows"]
+    end
+
+    subgraph CRON["4. Nightly pg_cron Retention (00:00 UTC)"]
+        direction TB
+        C1["Job: nightly-retention-delete ('0 0 * * *')<br/>Condition: expiry_date <= NOW()<br/>(NULL expiry_date = Permanent)"]
+        C2["FK-Safe Ordered DB Deletion:<br/>1. contract_clauses<br/>2. document_chunks<br/>3. graph_edges<br/>4. contract_documents<br/>5. contracts  6. documents"]
+        C1 --> C2
+    end
+
+    EDGE --> RLS
+    RLS --> STORAGE
+    RLS --> CRON

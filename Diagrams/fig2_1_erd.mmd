@@ -1,0 +1,114 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'primaryColor': '#FFFFFF', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#333333', 'secondaryColor': '#F5F5F5', 'tertiaryColor': '#FAFAFA', 'fontFamily': 'Arial'}}}%%
+erDiagram
+    AUTH_USERS {
+        uuid id PK
+        text email UK
+        text encrypted_password
+        timestamptz created_at
+    }
+
+    ORGANIZATIONS {
+        uuid id PK
+        text name
+        text join_code UK
+        timestamptz created_at
+    }
+
+    ORGANIZATION_MEMBERSHIPS {
+        uuid id PK
+        uuid org_id FK
+        uuid user_id FK
+        text role "admin | staff"
+        jsonb permissions "5 RBAC flags"
+        uuid invited_by FK
+        timestamptz created_at
+    }
+
+    CONTRACTS {
+        uuid id PK
+        uuid user_id FK
+        uuid org_id FK
+        text name
+        text file_path
+        text raw_text
+        int word_count
+        timestamptz upload_date
+        timestamptz expiry_date "nullable"
+        timestamptz created_at
+    }
+
+    CONTRACT_CLAUSES {
+        uuid id PK
+        uuid user_id FK
+        uuid org_id FK
+        uuid contract_id FK
+        text clause_text
+        text clause_reference
+        text risk_type
+        text severity "high | medium | low"
+        text explanation
+        vector_768 embedding "schema-ready"
+        timestamptz created_at
+    }
+
+    DOCUMENTS {
+        uuid id PK
+        uuid user_id FK
+        uuid org_id FK
+        text name
+        text file_path
+        text file_type "pdf | png | jpg"
+        text extraction_method "ocr | digital"
+        text ocr_status "pending | processing | done | failed"
+        int word_count
+        int file_size_bytes
+        timestamptz upload_date
+        timestamptz expiry_date "nullable"
+        timestamptz created_at
+    }
+
+    DOCUMENT_CHUNKS {
+        uuid id PK
+        uuid user_id FK
+        uuid org_id FK
+        uuid document_id FK
+        text chunk_text
+        int chunk_index
+        vector_768 embedding "schema-ready"
+        timestamptz created_at
+    }
+
+    CONTRACT_DOCUMENTS {
+        uuid id PK
+        uuid user_id FK
+        uuid org_id FK
+        uuid contract_id FK
+        uuid document_id FK
+        timestamptz linked_at
+    }
+
+    GRAPH_EDGES {
+        uuid id PK
+        uuid user_id FK
+        uuid org_id FK
+        text source_type "contract | document | clause"
+        uuid source_id
+        text target_type "contract | document | clause"
+        uuid target_id
+        text edge_type "linked | conflict"
+        text conflict_description "nullable"
+        timestamptz created_at
+    }
+
+    AUTH_USERS ||--o{ ORGANIZATION_MEMBERSHIPS : "belongs to"
+    ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERSHIPS : "has members"
+    AUTH_USERS ||--o{ CONTRACTS : "uploads"
+    ORGANIZATIONS ||--o{ CONTRACTS : "scopes (SET NULL)"
+    AUTH_USERS ||--o{ DOCUMENTS : "uploads"
+    ORGANIZATIONS ||--o{ DOCUMENTS : "scopes (SET NULL)"
+    CONTRACTS ||--o{ CONTRACT_CLAUSES : "has risks (CASCADE)"
+    DOCUMENTS ||--o{ DOCUMENT_CHUNKS : "segmented into (CASCADE)"
+    CONTRACTS ||--o{ CONTRACT_DOCUMENTS : "linked via (CASCADE)"
+    DOCUMENTS ||--o{ CONTRACT_DOCUMENTS : "linked via (CASCADE)"
+    CONTRACTS ||..o{ GRAPH_EDGES : "source_id / target_id"
+    DOCUMENTS ||..o{ GRAPH_EDGES : "source_id / target_id"

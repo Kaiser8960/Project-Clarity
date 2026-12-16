@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net" modified="2026-12-16T11:00:00.000Z" agent="Project Clarity" version="24.0.0">
+  <diagram id="fishbone-clarity" name="Figure 2.5 Fishbone Diagram">
+    <mxGraphModel dx="1420" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Main Spine -->
+        <mxCell id="spine" value="" style="endArrow=classic;html=1;strokeColor=#111111;strokeWidth=3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="360" as="sourcePoint" />
+            <mxPoint x="1040" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Problem Head -->
+        <mxCell id="head" value="PROBLEM STATEMENT&#xa;&#xa;Slow, Error-Prone, and&#xa;High-Risk Contract Review &amp;&#xa;Poor Document Governance&#xa;in Small and Medium&#xa;Enterprises (SMEs)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=13;fontStyle=1;fillColor=#F2F2F2;strokeColor=#111111;strokeWidth=2.5;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1045" y="275" width="280" height="170" as="geometry" />
+        </mxCell>
+
+        <!-- TOP RIBS -->
+        <!-- 1. Process -->
+        <mxCell id="cat_proc" value="PROCESS" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#222222;fontColor=#FFFFFF;strokeColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="170" y="40" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rib_proc" style="endArrow=none;html=1;strokeColor=#222222;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="250" y="74" as="sourcePoint" /><mxPoint x="340" y="360" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="p1" value="Manual line-by-line reading" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="45" y="115" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="p2" value="No standardized risk checklist" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="68" y="190" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="p3" value="Ad-hoc paper &amp; folder retention" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="92" y="265" width="205" height="28" as="geometry" /></mxCell>
+
+        <!-- 2. Technology -->
+        <mxCell id="cat_tech" value="TECHNOLOGY" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#222222;fontColor=#FFFFFF;strokeColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="500" y="40" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rib_tech" style="endArrow=none;html=1;strokeColor=#222222;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="580" y="74" as="sourcePoint" /><mxPoint x="670" y="360" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="t1" value="No AI clause risk detection" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="375" y="115" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="t2" value="Unsearchable scanned PDFs" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="398" y="190" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="t3" value="Disconnected chat &amp; PDF tools" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="422" y="265" width="205" height="28" as="geometry" /></mxCell>
+
+        <!-- 3. People (SMB Owners) -->
+        <mxCell id="cat_own" value="PEOPLE (SMB OWNERS)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#222222;fontColor=#FFFFFF;strokeColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="180" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rib_own" style="endArrow=none;html=1;strokeColor=#222222;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="910" y="74" as="sourcePoint" /><mxPoint x="1000" y="360" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="o1" value="No in-house legal counsel" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="705" y="115" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="o2" value="Dense legal jargon missed" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="728" y="190" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="o3" value="High legal review fees per deal" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="752" y="265" width="205" height="28" as="geometry" /></mxCell>
+
+        <!-- BOTTOM RIBS -->
+        <!-- 4. People (Staff) -->
+        <mxCell id="cat_staff" value="PEOPLE (STAFF)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#222222;fontColor=#FFFFFF;strokeColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="170" y="646" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rib_staff" style="endArrow=none;html=1;strokeColor=#222222;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="250" y="646" as="sourcePoint" /><mxPoint x="340" y="360" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="s1" value="Accidental record deletion" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="92" y="425" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="s2" value="No granular RBAC controls" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="68" y="500" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="s3" value="Uncontrolled file sharing" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="45" y="575" width="205" height="28" as="geometry" /></mxCell>
+
+        <!-- 5. Data -->
+        <mxCell id="cat_data" value="DATA" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#222222;fontColor=#FFFFFF;strokeColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="500" y="646" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rib_data" style="endArrow=none;html=1;strokeColor=#222222;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="580" y="646" as="sourcePoint" /><mxPoint x="670" y="360" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="d1" value="No centralized audit trail" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="422" y="425" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="d2" value="Expired leases/IDs kept indefinitely" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="398" y="500" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="d3" value="Hidden cross-document conflicts" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="375" y="575" width="205" height="28" as="geometry" /></mxCell>
+
+        <!-- 6. Environment -->
+        <mxCell id="cat_env" value="ENVIRONMENT" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#222222;fontColor=#FFFFFF;strokeColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="830" y="646" width="160" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rib_env" style="endArrow=none;html=1;strokeColor=#222222;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="910" y="646" as="sourcePoint" /><mxPoint x="1000" y="360" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="On-the-go mobile review needs" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="752" y="425" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="e2" value="Data Privacy Act (RA 10173)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="728" y="500" width="205" height="28" as="geometry" /></mxCell>
+        <mxCell id="e3" value="Frequent leases &amp; vendor deals" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=11;fillColor=#FFFFFF;strokeColor=#555555;" vertex="1" parent="1"><mxGeometry x="705" y="575" width="205" height="28" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

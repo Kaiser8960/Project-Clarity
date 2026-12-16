@@ -1,0 +1,46 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'primaryColor': '#FFFFFF', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#333333', 'clusterBkg': '#F7F7F7', 'clusterBorder': '#555555', 'fontFamily': 'Arial'}}}%%
+flowchart LR
+    subgraph CAT1["Process"]
+        P1["Manual line-by-line contract reading"]
+        P2["No standardized risk checklist"]
+        P3["Ad-hoc paper & folder retention"]
+    end
+
+    subgraph CAT2["Technology"]
+        T1["No AI clause risk detection"]
+        T2["Unsearchable scanned PDFs & IDs"]
+        T3["Disconnected chat & PDF tools"]
+    end
+
+    subgraph CAT3["People (SMB Owners)"]
+        O1["No in-house legal counsel"]
+        O2["Dense legal jargon easily missed"]
+        O3["High legal retainer fees per deal"]
+    end
+
+    subgraph CAT4["People (Staff)"]
+        S1["Uncontrolled file sharing"]
+        S2["No granular RBAC permissions"]
+        S3["Accidental record deletion"]
+    end
+
+    subgraph CAT5["Data"]
+        D1["Hidden cross-document conflicts"]
+        D2["Expired leases/IDs kept indefinitely"]
+        D3["No centralized audit trail"]
+    end
+
+    subgraph CAT6["Environment"]
+        E1["Frequent leases & vendor deals"]
+        E2["Data Privacy Act (RA 10173) compliance"]
+        E3["On-the-go mobile review needs"]
+    end
+
+    PROB["PROBLEM:<br/>Slow, Error-Prone, and High-Risk<br/>Contract Review & Poor Document<br/>Governance in SMEs"]
+
+    CAT1 --> PROB
+    CAT2 --> PROB
+    CAT3 --> PROB
+    CAT4 --> PROB
+    CAT5 --> PROB
+    CAT6 --> PROB
